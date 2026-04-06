@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dogar Trades</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+  --blue-dark:#1a3a5c; --blue-mid:#2563a8; --sidebar-bg:#1e3f6b;
+  --orange:#e8640a; --green:#2a8a6a; --red:#c0392b; --amber:#d4890a; --navy:#1e3a6e;
+  --body-bg:#f0ebe1; --card:#ffffff; --text:#1a2b3c; --mid:#4a5a6a; --light:#8a9aaa;
+  --border:#ddd8ce; --sh:0 2px 12px rgba(30,63,107,.08); --sh2:0 4px 20px rgba(30,63,107,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--body-bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1a1a1a,#2d2d2d);display:flex;align-items:center;justify-content:center;z-index:1000}
+.login-box{background:#fff;border-radius:20px;padding:48px 52px;width:400px;box-shadow:0 30px 80px rgba(0,0,0,.25);text-align:center}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.logo-icon{width:40px;height:40px;background:#e6b800;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:22px;height:22px;fill:#1a1a1a}
+.login-logo h1{font-size:24px;font-weight:700;color:#1a1a1a}
+.login-logo h1 span{font-weight:300}
+.login-sub{color:var(--light);font-size:13px;margin-bottom:32px}
+.lbl{text-align:left;font-size:11px;font-weight:700;color:var(--mid);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.linput{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:9px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;margin-bottom:18px}
+.linput:focus{border-color:#e6b800}
+.lbtn{width:100%;padding:13px;background:#e6b800;color:#1a1a1a;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.lbtn:hover{background:#f5c800}
+.lerr{color:var(--red);font-size:13px;margin-top:10px;display:none}
+#app{display:none;flex:1}
+#app.on{display:flex}
+.sidebar{width:225px;min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+.sb-logo{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sb-logo h2{font-size:16px;font-weight:700;color:#f5c800}
+.sb-logo h2 span{font-weight:300;color:rgba(255,255,255,0.6)}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:11px;padding:10px 18px;color:#a8c4e0;cursor:pointer;transition:all .15s;border-left:3px solid transparent;font-size:13.5px;font-weight:500;user-select:none}
+.ni:hover{background:rgba(255,255,255,.07);color:#fff}
+.ni.active{background:var(--blue-mid);color:#fff;border-left-color:#7eb8f7}
+.ni svg{width:17px;height:17px;flex-shrink:0}
+.sb-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(168,196,224,.5);text-align:center}
+.topbar{position:fixed;top:0;left:225px;right:0;height:62px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 26px;z-index:99;box-shadow:var(--sh)}
+.page-title{font-size:17px;font-weight:700;color:var(--blue-dark)}
+.topbar-r{display:flex;align-items:center;gap:12px}
+.switcher{display:flex;background:#f0ebe1;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.sw-btn{padding:7px 16px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;border:none;background:transparent;color:var(--mid);cursor:pointer;transition:all .2s}
+.sw-btn.active{background:var(--blue-mid);color:#fff;border-radius:7px}
+.icon-btn{width:36px;height:36px;background:#f0ebe1;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background .2s}
+.icon-btn:hover{background:#e0d8cc}
+.icon-btn svg{width:17px;height:17px;stroke:var(--mid);fill:none;stroke-width:2}
+.nbadge{position:absolute;top:-3px;right:-3px;width:15px;height:15px;background:var(--red);border-radius:50%;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.main{margin-left:225px;margin-top:62px;padding:26px;min-height:calc(100vh - 62px);position:relative;z-index:1}
+.page{display:none}
+.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-bottom:22px}
+.sc{border-radius:13px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;gap:7px;box-shadow:var(--sh2);cursor:pointer;transition:transform .2s}
+.sc:hover{transform:translateY(-2px)}
+.sc.org{background:linear-gradient(135deg,#e8640a,#f08030)}
+.sc.grn{background:linear-gradient(135deg,#2a8a6a,#3aaa82)}
+.sc.red{background:linear-gradient(135deg,#c0392b,#e04535)}
+.sc.amb{background:linear-gradient(135deg,#d4890a,#f0a820)}
+.sc.nvy{background:linear-gradient(135deg,#1e3a6e,#2a5298)}
+.sc-top{display:flex;align-items:center;gap:9px}
+.sc-ico{width:30px;height:30px;background:rgba(255,255,255,.2);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.sc-ico svg{width:17px;height:17px;fill:#fff}
+.sc-lbl{font-size:12.5px;font-weight:600;opacity:.92}
+.sc-val{font-size:34px;font-weight:700;line-height:1}
+.dash-grid{display:grid;grid-template-columns:1fr 330px;gap:18px}
+.card{background:var(--card);border-radius:13px;padding:20px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5)}
+.card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.card-title{font-size:14.5px;font-weight:700;color:var(--blue-dark)}
+.lnk{font-size:12px;color:var(--blue-mid);font-weight:600;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif}
+.lnk:hover{text-decoration:underline}
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.ov-mini{background:#f7f4ef;border:1px solid var(--border);border-radius:11px;padding:14px;text-align:center}
+.ov-lbl{font-size:11.5px;color:var(--mid);font-weight:500;margin-bottom:6px}
+.ov-val{font-size:26px;font-weight:700;color:var(--blue-dark);margin-bottom:8px}
+.vbtn{background:var(--blue-mid);color:#fff;border:none;padding:6px 13px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.vbtn:hover{background:var(--blue-dark)}
+.act-list{display:flex;flex-direction:column;gap:10px}
+.act-item{display:flex;align-items:flex-start;gap:11px;padding:11px;background:#f7f4ef;border-radius:9px;border:1px solid var(--border)}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.act-name{font-size:12.5px;font-weight:700;color:var(--blue-dark)}
+.act-txt{font-size:12px;color:var(--mid);margin-top:2px}
+.act-time{font-size:11px;color:var(--light);margin-top:3px}
+.cl-item{padding:11px;background:#f7f4ef;border-radius:9px;border:1px solid var(--border);margin-bottom:9px;cursor:pointer;transition:background .2s}
+.cl-item:hover{background:#ede8e0}
+.cl-name{font-size:13px;font-weight:700;color:var(--blue-dark)}
+.cl-detail{font-size:12px;color:var(--mid);margin-top:2px}
+.cl-time{font-size:11px;color:var(--light);margin-top:4px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.ph h2{font-size:20px;font-weight:700;color:var(--blue-dark)}
+.btn-p{background:var(--blue-mid);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:background .2s}
+.btn-p:hover{background:var(--blue-dark)}
+.btn-s{background:#fff;color:var(--mid);border:1px solid var(--border);padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-s:hover{background:#f0ebe1}
+.filters{display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap}
+.fi{padding:8px 13px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--mid);background:#fff;outline:none}
+.si{padding:8px 13px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;width:220px}
+.si:focus{border-color:var(--blue-mid)}
+.tcard{background:#fff;border-radius:13px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#f7f4ef;border-bottom:2px solid var(--border)}
+thead th{text-align:left;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f0ebe1;transition:background .15s}
+tbody tr:hover{background:#faf8f5}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:12px 14px;font-size:13px;color:var(--text);vertical-align:middle}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tg{background:#d4f0e7;color:#1a7a55}
+.to{background:#fde8d4;color:#c05010}
+.tr{background:#fde0de;color:#a02020}
+.tb{background:#ddeeff;color:#1a55a0}
+.ta{background:#fef3d0;color:#9a6800}
+.ty{background:#eee;color:#666}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.ab{padding:5px 10px;border:none;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.abe{background:#ddeeff;color:#1a55a0}
+.abd{background:#fde0de;color:#a02020}
+.dl{display:inline-flex;align-items:center;gap:5px;color:var(--blue-mid);font-size:12px;font-weight:600;text-decoration:none;padding:3px 9px;background:#ddeeff;border-radius:5px}
+.dl:hover{background:#c0d8f8}
+.mo{position:fixed;inset:0;background:rgba(26,58,94,.45);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.mo.open{display:flex}
+.md{background:#fff;border-radius:17px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.2)}
+.md.wide{max-width:780px}
+.md-hdr{padding:22px 26px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:1}
+.md-title{font-size:16px;font-weight:700;color:var(--blue-dark)}
+.md-x{width:30px;height:30px;background:#f0ebe1;border:none;border-radius:50%;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mid)}
+.md-x:hover{background:#e0d8cc}
+.md-body{padding:22px 26px}
+.md-foot{padding:14px 26px 22px;display:flex;gap:9px;justify-content:flex-end;border-top:1px solid var(--border);position:sticky;bottom:0;background:#fff}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg1{display:flex;flex-direction:column;gap:5px}
+.fg1.full{grid-column:1/-1}
+.fl{font-size:11px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em}
+.fin,.fse,.fta{padding:9px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .2s;background:#fff;width:100%}
+.fin:focus,.fse:focus,.fta:focus{border-color:var(--blue-mid)}
+.fta{resize:vertical;min-height:75px}
+.pchk{display:flex;gap:14px;flex-wrap:wrap}
+.pci{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer}
+.pci input{width:17px;height:17px;cursor:pointer;accent-color:var(--blue-mid)}
+.jd-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.jd-field{background:#f7f4ef;border-radius:8px;padding:11px 13px}
+.jd-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--light);margin-bottom:3px}
+.jd-val{font-size:13.5px;color:var(--text);font-weight:500}
+.msg-layout{display:grid;grid-template-columns:270px 1fr;background:#fff;border-radius:13px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5);height:580px;overflow:hidden}
+.msg-side{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.msg-side-hdr{padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--blue-dark);flex-shrink:0}
+.msg-convos{flex:1;overflow-y:auto}
+.msg-convo{padding:13px 16px;cursor:pointer;border-bottom:1px solid #f0ebe1;transition:background .15s}
+.msg-convo:hover{background:#f7f4ef}
+.msg-convo.active{background:#ddeeff}
+.mc-name{font-size:13px;font-weight:700;color:var(--text)}
+.mc-prev{font-size:12px;color:var(--light);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-time{font-size:10.5px;color:var(--light);margin-top:3px}
+.msg-main{display:flex;flex-direction:column;overflow:hidden}
+.msg-main-hdr{padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--blue-dark);background:#fafaf8;flex-shrink:0}
+.msg-chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:68%;padding:10px 14px;border-radius:13px;font-size:13px;line-height:1.5;word-break:break-word}
+.bub.sent{background:var(--blue-mid);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub.recv{background:#f0ebe1;color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.bub-name{font-size:10.5px;font-weight:700;opacity:.7;margin-bottom:3px}
+.bub-time{font-size:10px;opacity:.6;margin-top:4px;text-align:right}
+.msg-inp-row{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:9px;background:#fafaf8;flex-shrink:0}
+.msg-inp{flex:1;padding:9px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none}
+.msg-inp:focus{border-color:var(--blue-mid)}
+.msg-send{background:var(--blue-mid);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px}
+.msg-send:hover{background:var(--blue-dark)}
+.msg-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:var(--light);font-size:13px;gap:8px;text-align:center;padding:20px}
+.notif-panel{position:fixed;top:62px;right:16px;width:310px;background:#fff;border-radius:13px;box-shadow:0 10px 40px rgba(0,0,0,.15);border:1px solid var(--border);z-index:200;display:none;overflow:hidden;max-height:400px;overflow-y:auto}
+.notif-panel.open{display:block}
+.notif-hdr{padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--blue-dark);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f0ebe1;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f7f4ef}
+.notif-item.unread{background:#f0f6ff}
+.notif-dot{width:8px;height:8px;background:var(--blue-mid);border-radius:50%;display:inline-block;margin-right:7px;flex-shrink:0}
+.notif-txt{font-size:12.5px;color:var(--text)}
+.notif-time{font-size:11px;color:var(--light);margin-top:3px}
+.markall{font-size:12px;color:var(--blue-mid);cursor:pointer;font-weight:600;background:none;border:none;font-family:'DM Sans',sans-serif}
+.rpt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.rpt-card{background:#fff;border-radius:13px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5);padding:22px;text-align:center;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.rpt-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.rpt-icon{font-size:36px;margin-bottom:10px}
+.rpt-title{font-size:14px;font-weight:700;color:var(--blue-dark);margin-bottom:5px}
+.rpt-desc{font-size:12px;color:var(--light)}
+.rpt-result{background:#fff;border-radius:13px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5);padding:22px;margin-top:6px}
+.stg-card{background:#fff;border-radius:13px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5);padding:22px;max-width:520px;margin-bottom:18px}
+.stg-stitle{font-size:13.5px;font-weight:700;color:var(--blue-dark);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.toast{position:fixed;bottom:26px;right:26px;background:var(--blue-dark);color:#fff;padding:12px 20px;border-radius:11px;font-size:13.5px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:all .3s;z-index:9999}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.s{background:var(--green)}
+.toast.e{background:var(--red)}
+.empty{text-align:center;padding:50px 20px;color:var(--light)}
+.empty p{font-size:14px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.dash-grid{grid-template-columns:1fr}.ov-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2z"/></svg></div>
+      <h1 style="color:#1a1a1a">DOGAR <span style="color:#888;font-weight:300">TRADES</span></h1>
+    </div>
+    <p class="login-sub" style="color:rgba(0,0,0,0.5)">Dogar Constructions — Management Portal</p><p style="color:#aaa;font-size:11px;margin-bottom:20px;margin-top:-24px;letter-spacing:.05em;text-transform:uppercase">RTC &amp; Ventia Subcontractor Portal</p>
+    <div class="lbl">Email</div>
+    <input type="email" class="linput" id="lemail" placeholder="your@email.com" onkeydown="if(event.key==='Enter')doLogin()" style="margin-bottom:12px">
+    <div class="lbl">Password</div>
+    <input type="password" class="linput" id="lpass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="lbtn" onclick="doLogin()"><span id="lbtn-text">Sign In →</span></button>
+    <p class="lerr" id="lerr">Incorrect email or password. Please try again.</p>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2z"/></svg></div>
+      <h2>DOGAR <span>TRADES</span></h2>
+    </div>
+    <nav class="sb-nav">
+      <div class="ni active" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</div>
+      <div class="ni" onclick="nav('jobs',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.33C18 2.55 15.96.5 13.5.5c-1.38 0-2.64.68-3.5 1.74C9.14 1.18 7.88.5 6.5.5 4.04.5 2 2.55 2 4.67c0 .45.11.89.18 1.33H0v14h24V6z"/></svg>Jobs</div>
+      <div class="ni" onclick="nav('photos',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>Worker Submission Log</div>
+      <div class="ni" onclick="nav('variations',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Variations</div>
+      <div class="ni" onclick="nav('missing',this)" id="ni-missing" style="color:#e8640a"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>Missing Photos<span id="missing-badge" style="margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;display:none">0</span></div>
+      <div class="ni" onclick="nav('messages',this)" id="ni-messages"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>Messages<span id="msg-badge" style="margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;display:none">2</span></div>
+      <div class="ni" onclick="nav('reports',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Reports</div>
+      <div class="ni" onclick="nav('settings',this)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94s-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94zM12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>Settings</div>
+    </nav>
+    <div class="sb-foot">Dogar Trades v2.0</div>
+  </aside>
+
+  <header class="topbar">
+    <span class="page-title" id="ptitle">Dashboard</span>
+    <div class="topbar-r">
+      <div class="switcher">
+        <button class="sw-btn active" id="btn-rtc" onclick="switchClient('RTC')">RTC</button>
+        <button class="sw-btn" id="btn-ven" onclick="switchClient('Ventia')">Ventia</button>
+      </div>
+      <div class="icon-btn" onclick="toggleNotif()" title="Notifications">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nbadge" id="notif-cnt">3</span>
+      </div>
+      <div style="font-size:12px;color:var(--mid);font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="user-email-display"></div>
+      <div class="icon-btn" onclick="nav('settings',document.querySelectorAll('.ni')[8])" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="icon-btn" onclick="doSignOut()" title="Sign Out" style="background:#fde0de">
+        <svg viewBox="0 0 24 24" stroke="#a02020" fill="none" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-hdr">
+      <span>Notifications</span>
+      <button class="markall" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats" id="stat-cards"></div>
+      <div class="dash-grid">
+        <div>
+          <div class="card" style="margin-bottom:18px">
+            <div class="card-hdr"><span class="card-title">Active Jobs Overview</span></div>
+            <div class="ov-grid" id="ov-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-title">Recent Activity</span>
+              <button class="lnk" onclick="nav('jobs',document.querySelectorAll('.ni')[1])">View All Jobs →</button>
+            </div>
+            <div class="act-list" id="act-list"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:18px">
+            <div class="card-hdr">
+              <span class="card-title">Progress Claims</span>
+              <button class="lnk" onclick="nav('missing',document.querySelectorAll('.ni')[4])">View All →</button>
+            </div>
+            <div id="dash-claims"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-title">Quick Notes</span>
+              <button class="lnk" onclick="toast('Note saved!','s')">Save</button>
+            </div>
+            <textarea class="fta" id="quick-note" placeholder="Jot down reminders, follow-ups..." style="width:100%;min-height:120px" oninput="autoSaveNote()"></textarea>
+            <div id="notes-list" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn-p" style="font-size:12px;padding:7px 14px" onclick="saveNote()">💾 Save Note</button>
+              <span style="font-size:11px;color:var(--light);align-self:center" id="note-saved"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="page" id="page-jobs">
+      <div class="ph">
+        <h2 id="jobs-h">Jobs — RTC</h2>
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+          <button class="btn-s" onclick="document.getElementById('excel-file-input').click()" title="Import jobs from Excel file">📥 Import Excel</button>
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this)">
+          <button class="btn-s" style="background:#fff8e1;border-color:#d4890a;color:#9a6000" onclick="openM('m-reminder')" title="Send email reminder about awaiting jobs">📧 Send Reminder</button>
+          <button class="btn-p" onclick="openEditJob(-1)">+ Add Job</button>
+        </div>
+      </div>
+      <div class="filters">
+        <input type="text" class="si" id="jobs-search" placeholder="🔍  Search WO, address, worker..." oninput="renderJobs()">
+        <select class="fi" id="jobs-status-filter" onchange="renderJobs()">
+          <option value="">All Status</option>
+          <option>Completed</option><option>In Progress</option><option>Awaiting Photos</option><option>Incomplete</option>
+        </select>
+        <select class="fi" id="jobs-type-filter" onchange="renderJobs()">
+          <option value="">All Types</option>
+          <option>Bathroom Renovation</option><option>Tiling</option><option>Painting</option>
+          <option>Gyprocking</option><option>Roofing</option><option>Fencing</option>
+          <option>Fly Screen / Screen Door</option><option>Repair &amp; Maintenance</option>
+        </select>
+      </div>
+      <div class="tcard"><table>
+        <thead><tr><th>WO #</th><th>Address</th><th>Territory</th><th>Type</th><th>Worker</th><th>Before</th><th>After</th><th>Drive</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="jobs-tb"></tbody>
+      </table></div>
+    </div>
+
+    <!-- PHOTOS -->
+    <div class="page" id="page-photos">
+      <div class="ph">
+        <h2>Worker Submission Log</h2>
+        <button class="btn-p" onclick="openEditPhoto(-1)">+ Add Entry</button>
+      </div>
+      <p style="font-size:13px;color:var(--mid);margin-bottom:12px">Daily log of photo submissions received from workers via WhatsApp.</p>
+      <div class="filters" style="margin-bottom:16px">
+        <button class="btn-s" style="font-size:12.5px;padding:7px 14px" onclick="filterPhotosByDate('today')">📅 Today</button>
+        <button class="btn-s" style="font-size:12.5px;padding:7px 14px" onclick="filterPhotosByDate('yesterday')">Yesterday</button>
+        <input type="date" class="si" id="photos-date-filter" style="width:170px" onchange="filterPhotosByDate('custom')" title="Filter by specific date">
+        <button class="btn-s" style="font-size:12.5px;padding:7px 14px" onclick="filterPhotosByDate('all')">Show All</button>
+        <span id="photos-filter-label" style="font-size:12.5px;color:var(--mid);align-self:center;padding:0 4px"></span>
+      </div>
+      <div class="tcard"><table>
+        <thead><tr><th>Date</th><th>WO #</th><th>Worker</th><th>Work Description</th><th>Before</th><th>After</th><th>Notes</th><th>Actions</th></tr></thead>
+        <tbody id="photos-tb"></tbody>
+      </table></div>
+    </div>
+
+    <!-- VARIATIONS -->
+    <div class="page" id="page-variations">
+      <div class="ph">
+        <h2>Variations</h2>
+        <button class="btn-p" onclick="openEditVar(-1)">+ Add Variation</button>
+      </div>
+      <div class="tcard"><table>
+        <thead><tr><th>WO #</th><th>Address</th><th>Description</th><th>Work Code</th><th>Evidence</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="var-tb"></tbody>
+      </table></div>
+    </div>
+
+       <!-- MISSING PHOTOS -->
+    <div class="page" id="page-missing">
+      <div class="ph">
+        <h2>⚠️ Missing Photos</h2>
+        <button class="btn-s" onclick="renderMissingPhotos()">🔄 Refresh</button>
+      </div>
+      <p style="font-size:13px;color:var(--mid);margin-bottom:16px">Live view of all work items across all jobs where before or after photos are still missing.</p>
+      <div class="tcard">
+        <table>
+          <thead><tr><th>WO #</th><th>Address</th><th>Territory</th><th>Missing Items</th><th>Days Open</th><th>Action</th></tr></thead>
+          <tbody id="missing-tb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="page" id="page-messages">
+      <div class="ph"><h2>Messages</h2><button class="btn-p" onclick="openM('m-new-convo')">+ New Conversation</button></div>
+      <div class="msg-layout">
+        <div class="msg-side">
+          <div class="msg-side-hdr">Conversations</div>
+          <div class="msg-convos" id="msg-convo-list"></div>
+        </div>
+        <div class="msg-main" id="msg-main-area">
+          <div class="msg-empty"><span style="font-size:36px">💬</span><p>Select a conversation<br>or start a new one</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="ph"><h2>Reports</h2></div>
+      <div class="rpt-grid">
+        <div class="rpt-card" onclick="genReport('jobs')"><div class="rpt-icon">📊</div><div class="rpt-title">Jobs Summary</div><div class="rpt-desc">All jobs by status and type</div></div>
+        <div class="rpt-card" onclick="genReport('photos')"><div class="rpt-icon">📸</div><div class="rpt-title">Photo Audit</div><div class="rpt-desc">Jobs missing before/after photos</div></div>
+        <div class="rpt-card" onclick="genReport('claims')"><div class="rpt-icon">💰</div><div class="rpt-title">Claims Report</div><div class="rpt-desc">All progress claims by status</div></div>
+        <div class="rpt-card" onclick="genReport('variations')"><div class="rpt-icon">🔧</div><div class="rpt-title">Variations Report</div><div class="rpt-desc">All variations and approvals</div></div>
+        <div class="rpt-card" onclick="genReport('incomplete')"><div class="rpt-icon">⚠️</div><div class="rpt-title">Incomplete Jobs</div><div class="rpt-desc">Jobs flagged as incomplete</div></div>
+        <div class="rpt-card" onclick="genReport('wo')"><div class="rpt-icon">📋</div><div class="rpt-title">Work Orders</div><div class="rpt-desc">Full work orders summary</div></div>
+        <div class="rpt-card" onclick="genReport('weekly')" style="border:2px solid #e8640a"><div class="rpt-icon">📅</div><div class="rpt-title">Weekly Progress Report</div><div class="rpt-desc">This week's activity — editable & sendable</div></div>
+        <div class="rpt-card" onclick="exportAllData()" style="border:2px solid #2a8a6a"><div class="rpt-icon">📤</div><div class="rpt-title">Export All Data</div><div class="rpt-desc">Download everything as Excel file</div></div>
+      </div>
+      <div class="rpt-result" id="rpt-result" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span style="font-size:15px;font-weight:700;color:var(--blue-dark)" id="rpt-title"></span>
+          <button class="btn-s" onclick="document.getElementById('rpt-result').style.display='none'">✕ Close</button>
+        </div>
+        <div id="rpt-body"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="ph"><h2>Settings</h2></div>
+      <div class="stg-card">
+        <div class="stg-stitle">🔐 Change Password</div>
+        <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:16px">
+          <div><div class="fl" style="margin-bottom:4px">Current Password</div><input type="password" class="fin" id="cur-pass" placeholder="Current password"></div>
+          <div><div class="fl" style="margin-bottom:4px">New Password</div><input type="password" class="fin" id="new-pass" placeholder="New password (min 6 chars)"></div>
+          <div><div class="fl" style="margin-bottom:4px">Confirm New Password</div><input type="password" class="fin" id="conf-pass" placeholder="Confirm new password"></div>
+        </div>
+        <button class="btn-p" onclick="changePwd()">Update Password</button>
+      </div>
+      <div class="stg-card">
+        <div class="stg-stitle">🏢 Portal Info</div>
+        <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:16px">
+          <div><div class="fl" style="margin-bottom:4px">Portal Name</div><input type="text" class="fin" value="Dogar Trades"></div>
+          <div><div class="fl" style="margin-bottom:4px">Business Name</div><input type="text" class="fin" placeholder="Your company name"></div>
+        </div>
+        <button class="btn-p" onclick="toast('Settings saved!','s')">Save Changes</button>
+      </div>
+      <div class="stg-card">
+        <div class="stg-stitle">📧 Email Reminders Setup</div>
+        <p style="font-size:12.5px;color:var(--mid);margin-bottom:14px;line-height:1.7">
+          Follow these steps to set up free email reminders via EmailJS:<br>
+          1. Go to <strong>emailjs.com</strong> → Sign up free<br>
+          2. Add Email Service → connect your Gmail<br>
+          3. Create Email Template — use these variables in it:<br>
+          &nbsp;&nbsp;&nbsp;<code style="background:#f0ebe1;padding:2px 6px;border-radius:4px">{{to_email}}</code> &nbsp;
+          <code style="background:#f0ebe1;padding:2px 6px;border-radius:4px">{{subject}}</code> &nbsp;
+          <code style="background:#f0ebe1;padding:2px 6px;border-radius:4px">{{message}}</code><br>
+          4. Copy your <strong>Service ID</strong>, <strong>Template ID</strong> and <strong>Public Key</strong><br>
+          5. Paste them in the Send Reminder modal when you click 📧 Send Reminder in Jobs
+        </p>
+        <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:16px">
+          <div><div class="fl" style="margin-bottom:4px">Save EmailJS Service ID</div><input type="text" class="fin" id="s-ejs-service" placeholder="service_xxxxxxx" oninput="saveEJSConfig()"></div>
+          <div><div class="fl" style="margin-bottom:4px">Save EmailJS Template ID</div><input type="text" class="fin" id="s-ejs-template" placeholder="template_xxxxxxx" oninput="saveEJSConfig()"></div>
+          <div><div class="fl" style="margin-bottom:4px">Save EmailJS Public Key</div><input type="text" class="fin" id="s-ejs-pubkey" placeholder="your_public_key" oninput="saveEJSConfig()"></div>
+          <div><div class="fl" style="margin-bottom:4px">Default Send To Email</div><input type="email" class="fin" id="s-ejs-to" placeholder="owner@email.com" oninput="saveEJSConfig()"></div>
+        </div>
+        <button class="btn-p" onclick="saveEJSConfig();toast('Email settings saved!','s')">Save Email Settings</button>
+        <p style="font-size:11px;color:var(--light);margin-top:8px">These are saved automatically so you don't have to re-enter them each time.</p>
+      </div>
+
+      <div class="stg-card">
+        <div class="stg-stitle">👷 Manage Workers</div>
+        <p style="font-size:12.5px;color:var(--mid);margin-bottom:14px;line-height:1.6">Add worker accounts here. Each worker gets their own login and sees only their outstanding photo submissions.</p>
+        <div id="workers-list" style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px">
+          <p style="color:var(--light);font-size:13px">Loading workers...</p>
+        </div>
+        <div style="background:#f7f4ef;border-radius:10px;padding:14px;border:1px solid var(--border);margin-bottom:14px">
+          <div class="fl" style="margin-bottom:10px;font-size:10px">ADD NEW WORKER</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div><div class="fl" style="margin-bottom:4px">Worker Name</div><input type="text" class="fin" id="new-worker-name" placeholder="e.g. Maninder"></div>
+            <div><div class="fl" style="margin-bottom:4px">Client (RTC or Ventia)</div><select class="fse" id="new-worker-client"><option>RTC</option><option>Ventia</option></select></div>
+            <div><div class="fl" style="margin-bottom:4px">Email Address</div><input type="email" class="fin" id="new-worker-email" placeholder="worker@email.com"></div>
+            <div><div class="fl" style="margin-bottom:4px">Password</div><input type="password" class="fin" id="new-worker-pass" placeholder="Min 6 characters"></div>
+          </div>
+          <button class="btn-p" style="font-size:12px;padding:8px 16px" onclick="addWorker()">+ Add Worker Account</button>
+        </div>
+        <p style="font-size:11px;color:var(--light)">Workers log in at the same portal URL. They only see their own missing photo submissions.</p>
+      </div>
+
+      <div class="stg-card">
+        <div class="stg-stitle">👤 Display Names</div>
+        <p style="font-size:12.5px;color:var(--mid);margin-bottom:14px;line-height:1.6">Set the names that appear in messages and notes for each email address.</p>
+        <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:16px" id="name-map-fields">
+          <div style="display:flex;gap:9px;align-items:center">
+            <input type="email" class="fin" id="nm-email-1" placeholder="email@example.com" style="flex:1">
+            <span style="color:var(--mid);font-size:13px">→</span>
+            <input type="text" class="fin" id="nm-name-1" placeholder="Display name" style="flex:1">
+          </div>
+          <div style="display:flex;gap:9px;align-items:center">
+            <input type="email" class="fin" id="nm-email-2" placeholder="email@example.com" style="flex:1">
+            <span style="color:var(--mid);font-size:13px">→</span>
+            <input type="text" class="fin" id="nm-name-2" placeholder="Display name" style="flex:1">
+          </div>
+        </div>
+        <button class="btn-p" onclick="saveNameMap()">Save Display Names</button>
+        <p style="font-size:11px;color:var(--light);margin-top:8px">e.g. map your work email to "Abdullah" and owner's email to "Manan"</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+
+<!-- JOB MODAL -->
+<div class="mo" id="m-job">
+  <div class="md">
+    <div class="md-hdr"><span class="md-title" id="m-job-title">Add New Job</span><button class="md-x" onclick="closeM('m-job')">×</button></div>
+    <div class="md-body">
+      <div class="fg">
+        <div class="fg1"><div class="fl">Work Order #</div><input type="text" class="fin" id="j-wo" placeholder="e.g. WO-1234"></div>
+        <div class="fg1"><div class="fl">Date</div><input type="date" class="fin" id="j-date"></div>
+        <div class="fg1 full"><div class="fl">Property Address</div><input type="text" class="fin" id="j-addr" placeholder="Full address"></div>
+        <div class="fg1"><div class="fl">Territory</div><input type="text" class="fin" id="j-territory" placeholder="e.g. Northern, Southern..."></div>
+        <div class="fg1"><div class="fl">Work Type</div><select class="fse" id="j-type"><option value="">Select...</option><option>Bathroom Renovation</option><option>Tiling</option><option>Painting</option><option>Gyprocking</option><option>Roofing</option><option>Fencing</option><option>Fly Screen / Screen Door</option><option>Repair &amp; Maintenance</option></select></div>
+        <div class="fg1"><div class="fl">Work Code</div><input type="text" class="fin" id="j-code" placeholder="e.g. BTH-001"></div>
+        <div class="fg1"><div class="fl">Assigned Worker</div><input type="text" class="fin" id="j-worker" placeholder="Worker name"></div>
+        <div class="fg1"><div class="fl">Status</div><select class="fse" id="j-status"><option>In Progress</option><option>Completed</option><option>Awaiting Photos</option><option>Incomplete</option></select></div>
+        <div class="fg1 full"><div class="fl">Google Drive Folder Link</div><input type="url" class="fin" id="j-drive" placeholder="Paste Google Drive URL..."></div>
+        <div class="fg1 full"><div class="fl">Photo Checklist</div><div class="pchk"><label class="pci"><input type="checkbox" id="j-before"> Before Photo Received</label><label class="pci"><input type="checkbox" id="j-after"> After Photo Received</label></div></div>
+        <div class="fg1 full">
+          <div class="fl" style="margin-bottom:8px">Work Items Log</div>
+          <div id="j-workitems-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:260px;overflow-y:auto"></div>
+          <div style="background:#f7f4ef;border-radius:10px;padding:14px;border:1px solid var(--border)">
+            <div class="fl" style="margin-bottom:10px;font-size:10px">ADD WORK ITEM</div>
+            <div class="fg" style="gap:10px;margin-bottom:10px">
+              <div class="fg1"><div class="fl">Date</div><input type="date" class="fin" id="wi-date"></div>
+              <div class="fg1"><div class="fl">Worker</div><input type="text" class="fin" id="wi-worker" placeholder="Worker name"></div>
+              <div class="fg1 full"><div class="fl">Work Description</div><input type="text" class="fin" id="wi-desc" placeholder="e.g. Bathroom Silicon, Kitchen Grout..."></div>
+              <div class="fg1"><div class="fl">Before Photo</div>
+                <select class="fse" id="wi-before"><option value="Yes">Yes — Received</option><option value="No">No — Missing</option></select>
+              </div>
+              <div class="fg1"><div class="fl">After Photo</div>
+                <select class="fse" id="wi-after"><option value="Yes">Yes — Received</option><option value="No">No — Missing</option></select>
+              </div>
+              <div class="fg1"><div class="fl">Status</div>
+                <select class="fse" id="wi-status"><option>Done</option><option>Photos Missing</option><option>Pending</option></select>
+              </div>
+            </div>
+            <button type="button" class="btn-p" style="font-size:12px;padding:7px 16px" onclick="addWorkItem()">+ Add Work Item</button>
+          </div>
+        </div>
+        <div class="fg1 full">
+          <div class="fl" style="margin-bottom:8px">Job Notes (Timestamped)</div>
+          <div id="j-notes-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:160px;overflow-y:auto"></div>
+          <div style="display:flex;gap:8px">
+            <textarea class="fta" id="j-note-input" placeholder="Add a note..." style="min-height:55px;flex:1"></textarea>
+            <button type="button" class="btn-p" style="align-self:flex-end;padding:8px 14px;font-size:12px" onclick="addJobNote()">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="md-foot"><button class="btn-s" onclick="closeM('m-job')">Cancel</button><button class="btn-p" id="j-save-btn" onclick="saveJob()">Save Job</button></div>
+  </div>
+</div>
+
+<!-- JOB DETAIL -->
+<div class="mo" id="m-job-detail">
+  <div class="md wide">
+    <div class="md-hdr"><span class="md-title">Job Details</span><button class="md-x" onclick="closeM('m-job-detail')">×</button></div>
+    <div class="md-body" id="m-job-detail-body"></div>
+    <div class="md-foot"><button class="btn-s" onclick="closeM('m-job-detail')">Close</button><button class="btn-p" id="job-detail-edit-btn">✏️ Edit This Job</button></div>
+  </div>
+</div>
+
+<!-- PHOTO MODAL -->
+<div class="mo" id="m-photo">
+  <div class="md">
+    <div class="md-hdr"><span class="md-title" id="m-photo-title">Add Submission Entry</span><button class="md-x" onclick="closeM('m-photo')">×</button></div>
+    <div class="md-body">
+      <div class="fg">
+        <div class="fg1"><div class="fl">Work Order # *</div><input type="text" class="fin" id="ph-wo" placeholder="WO-XXXX"></div>
+        <div class="fg1"><div class="fl">Date Received *</div><input type="date" class="fin" id="ph-date"></div>
+        <div class="fg1"><div class="fl">Worker Name *</div><select class="fse" id="ph-worker"><option value="">Select worker...</option><option>Maninder</option><option>Parmander</option><option>Jawad</option><option>Askarali</option><option>Manan</option><option>Rizwan</option><option>Noman</option></select></div>
+        <div class="fg1 full"><div class="fl">Work Description *</div><input type="text" class="fin" id="ph-desc" placeholder="e.g. Silicone bathroom, Ceiling renewal..."></div>
+        <div class="fg1 full"><div class="fl">Photo Status</div><div class="pchk"><label class="pci"><input type="checkbox" id="ph-before"> Before Photo Received</label><label class="pci"><input type="checkbox" id="ph-after"> After Photo Received</label></div></div>
+        <div class="fg1 full"><div class="fl">Notes</div><textarea class="fta" id="ph-notes" placeholder="Any additional context..."></textarea></div>
+      </div>
+    </div>
+    <div class="md-foot"><button class="btn-s" onclick="closeM('m-photo')">Cancel</button><button class="btn-p" onclick="savePhoto()">Save Entry</button></div>
+  </div>
+</div>
+
+<!-- VARIATION MODAL -->
+<div class="mo" id="m-var">
+  <div class="md">
+    <div class="md-hdr"><span class="md-title" id="m-var-title">Add Variation</span><button class="md-x" onclick="closeM('m-var')">×</button></div>
+    <div class="md-body">
+      <div class="fg">
+        <div class="fg1"><div class="fl">WO #</div><input type="text" class="fin" id="v-wo" placeholder="WO-XXXX"></div>
+        <div class="fg1"><div class="fl">Date</div><input type="date" class="fin" id="v-date"></div>
+        <div class="fg1 full"><div class="fl">Address</div><input type="text" class="fin" id="v-addr" placeholder="Property address"></div>
+        <div class="fg1 full"><div class="fl">Description</div><textarea class="fta" id="v-desc" placeholder="Describe the variation..."></textarea></div>
+        <div class="fg1 full"><div class="fl">Work Code *</div><input type="text" class="fin" id="v-code" placeholder="e.g. SIL-01, BTH-03..."></div>
+        <div class="fg1 full"><div class="fl">Photo Evidence Confirmed *</div>
+          <div class="pchk"><label class="pci"><input type="checkbox" id="v-evidence"> Before and after photos exist for this variation</label></div>
+        </div>
+        <div class="fg1"><div class="fl">Amount ($) <span style="font-weight:400;color:var(--light)">(optional)</span></div><input type="number" class="fin" id="v-amt" placeholder="Estimate if known" step="0.01"></div>
+        <div class="fg1"><div class="fl">Status</div><select class="fse" id="v-status"><option>Pending Approval</option><option>Approved</option><option>Rejected</option></select></div>
+      </div>
+    </div>
+    <div class="md-foot"><button class="btn-s" onclick="closeM('m-var')">Cancel</button><button class="btn-p" onclick="saveVar()">Save Variation</button></div>
+  </div>
+</div>
+
+<!-- NEW CONVERSATION -->
+<div class="mo" id="m-new-convo">
+  <div class="md">
+    <div class="md-hdr"><span class="md-title">New Conversation</span><button class="md-x" onclick="closeM('m-new-convo')">×</button></div>
+    <div class="md-body">
+      <div class="fg1" style="margin-bottom:14px"><div class="fl">Conversation Name / Topic</div><input type="text" class="fin" id="convo-name" placeholder="e.g. Owner Updates, Ahmed K. — WO-1041..."></div>
+      <div class="fg1"><div class="fl">First Message (optional)</div><textarea class="fta" id="convo-msg" placeholder="Type your first message..."></textarea></div>
+    </div>
+    <div class="md-foot"><button class="btn-s" onclick="closeM('m-new-convo')">Cancel</button><button class="btn-p" onclick="createConvo()">Start Conversation</button></div>
+  </div>
+</div>
+
+<!-- REMINDER EMAIL MODAL -->
+<div class="mo" id="m-reminder">
+  <div class="md">
+    <div class="md-hdr"><span class="md-title">📧 Send Reminder Email</span><button class="md-x" onclick="closeM('m-reminder')">×</button></div>
+    <div class="md-body">
+      <p style="font-size:13.5px;color:var(--mid);margin-bottom:18px;line-height:1.6">This will send an email listing all <strong>Awaiting Photos</strong> and <strong>Incomplete</strong> jobs to the addresses below.</p>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="fg1"><div class="fl">Your EmailJS Service ID</div><input type="text" class="fin" id="ejs-service" placeholder="service_xxxxxxx"></div>
+        <div class="fg1"><div class="fl">Your EmailJS Template ID</div><input type="text" class="fin" id="ejs-template" placeholder="template_xxxxxxx"></div>
+        <div class="fg1"><div class="fl">Your EmailJS Public Key</div><input type="text" class="fin" id="ejs-pubkey" placeholder="your_public_key"></div>
+        <div class="fg1"><div class="fl">Send To (email address)</div><input type="email" class="fin" id="ejs-to" placeholder="owner@email.com"></div>
+        <div class="fg1"><div class="fl">Also CC (optional)</div><input type="email" class="fin" id="ejs-cc" placeholder="your@email.com"></div>
+      </div>
+      <div style="background:#f0f6ff;border-radius:9px;padding:13px;margin-top:16px;font-size:12.5px;color:var(--mid);line-height:1.7">
+        💡 <strong>First time?</strong> You need a free EmailJS account. Setup instructions are in Settings → Email Reminders section.
+      </div>
+    </div>
+    <div class="md-foot">
+      <button class="btn-s" onclick="closeM('m-reminder')">Cancel</button>
+      <button class="btn-p" onclick="sendReminderEmail()">📧 Send Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- MISSING PHOTOS POPUP -->
+<div class="mo" id="m-missing-popup">
+  <div class="md" style="max-width:700px">
+    <div class="md-hdr">
+      <span class="md-title" id="missing-popup-title">Missing Photos</span>
+      <button class="md-x" onclick="closeM('m-missing-popup')">×</button>
+    </div>
+    <div class="md-body" id="missing-popup-body"></div>
+    <div class="md-foot">
+      <button class="btn-s" onclick="closeM('m-missing-popup')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="mo" id="m-confirm">
+  <div class="md" style="max-width:380px">
+    <div class="md-hdr"><span class="md-title">⚠️ Confirm Delete</span><button class="md-x" onclick="closeM('m-confirm')">×</button></div>
+    <div class="md-body"><p style="font-size:14px;color:var(--mid);line-height:1.6">Are you sure you want to delete this item? This action cannot be undone.</p></div>
+    <div class="md-foot"><button class="btn-s" onclick="closeM('m-confirm')">Cancel</button><button class="btn-p" style="background:var(--red)" id="confirm-yes-btn">Delete</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<!-- WORKER RESTRICTED VIEW -->
+<div id="worker-view" style="display:none;flex-direction:column;min-height:100vh;background:var(--body-bg)">
+  <!-- Worker Topbar -->
+  <div style="background:#fff;border-bottom:1px solid var(--border);padding:0 26px;height:62px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;background:#e6b800;border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2z" fill="#1a1a1a"/></svg>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--blue-dark)">Dogar Trades</div>
+        <div style="font-size:11px;color:var(--light)" id="worker-subtitle">Worker Portal</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:13px;color:var(--mid)" id="worker-name-display"></span>
+      <button onclick="doSignOut()" style="background:#fde0de;border:1px solid #f0c0c0;color:#a02020;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Sign Out</button>
+    </div>
+  </div>
+  <!-- Worker Content -->
+  <div style="padding:26px;max-width:1100px;margin:0 auto;width:100%">
+    <div style="margin-bottom:20px">
+      <h2 style="font-size:20px;font-weight:700;color:var(--blue-dark);margin-bottom:6px">Your Outstanding Photo Submissions</h2>
+      <p style="font-size:13px;color:var(--mid)">These are jobs assigned to you that still have missing photos. Read-only view.</p>
+    </div>
+    <div style="background:#fff;border-radius:13px;box-shadow:var(--sh);border:1px solid rgba(220,215,205,.5);overflow:hidden">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:#f7f4ef;border-bottom:2px solid var(--border)">
+            <th style="text-align:left;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em">WO #</th>
+            <th style="text-align:left;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em">Address</th>
+            <th style="text-align:left;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em">Work Item Description</th>
+            <th style="text-align:left;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em">Date of Work</th>
+            <th style="text-align:left;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em">What is Missing</th>
+            <th style="text-align:center;padding:12px 14px;font-size:11.5px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em">Days Open</th>
+          </tr>
+        </thead>
+        <tbody id="worker-missing-tb">
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--light)">Loading your jobs...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;padding:14px;background:#f0f6ff;border-radius:10px;border:1px solid #c0d8f0">
+      <p style="font-size:12.5px;color:var(--mid)">📌 This is a read-only view. To update photo status, please notify your supervisor.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+import { getDatabase, ref, set, get, push, remove, onValue, child } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+// ===== FIREBASE CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyBOflWd-_CFndn89PBBEMTDRd-zDlPCVkg",
+  authDomain: "field-ledger.firebaseapp.com",
+  databaseURL: "https://field-ledger-default-rtdb.firebaseio.com",
+  projectId: "field-ledger",
+  storageBucket: "field-ledger.firebasestorage.app",
+  messagingSenderId: "405860388117",
+  appId: "1:405860388117:web:122fbabcce7f2abc276d1c"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+// ===== AUTH STATE LISTENER =====
+onAuthStateChanged(auth, user => {
+  if (user) {
+    window.currentUser = user;
+    // Check if this user is a worker role
+    window.fbGet('workers/'+user.uid).then(workerData=>{
+      if(workerData && workerData.role==='worker'){
+        // Worker login — show restricted view only
+        window.isWorker=true;
+        window.workerName=workerData.name||user.email;
+        window.workerClient=workerData.client||'RTC';
+        document.getElementById('login-screen').style.display='none';
+        document.getElementById('worker-view').style.display='flex';
+        startListeners();
+        setTimeout(()=>renderWorkerView(),800);
+      } else {
+        // Admin login — full portal
+        window.isWorker=false;
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app').classList.add('on');
+        document.getElementById('user-email-display').textContent = user.email;
+        setToday(); renderDashboard(); renderNotifs(); renderMsgConvoList();
+        setTimeout(loadNameMap, 500);
+        setTimeout(loadEJSConfig, 600);
+        startListeners();
+      }
+    }).catch(()=>{
+      // No worker record — treat as admin
+      window.isWorker=false;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').classList.add('on');
+      document.getElementById('user-email-display').textContent = user.email;
+      setToday(); renderDashboard(); renderNotifs(); renderMsgConvoList();
+      setTimeout(loadNameMap, 500);
+      setTimeout(loadEJSConfig, 600);
+      startListeners();
+    });
+  } else {
+    window.currentUser = null;
+    window.isWorker = false;
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').classList.remove('on');
+    document.getElementById('worker-view').style.display='none';
+  }
+});
+
+// Firebase Auth exposed to global scope
+window.fbSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
+window.fbSignOut = () => signOut(auth);
+window.fbCreateWorker = (email, password) => {
+  const {createUserWithEmailAndPassword} = window._fbAuthFuncs||{};
+  // Use dynamic import since we already imported auth
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyBOflWd-_CFndn89PBBEMTDRd-zDlPCVkg',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email,password,returnSecureToken:true})
+  }).then(r=>r.json()).then(d=>{
+    if(d.error)throw new Error(d.error.message);
+    return d.localId; // Firebase UID
+  });
+};
+
+// ===== FIREBASE HELPERS =====
+window.fbSet = (path, data) => set(ref(db, path), data);
+window.fbPush = (path, data) => push(ref(db, path), data);
+window.fbRemove = (path) => remove(ref(db, path));
+window.fbGet = async (path) => {
+  const snap = await get(child(ref(db), path));
+  return snap.exists() ? snap.val() : null;
+};
+window.fbListen = (path, cb) => onValue(ref(db, path), snap => cb(snap.exists() ? snap.val() : null));
+
+function startListeners() {
+  window.fbListen('RTC/jobs', val => {
+    DB.RTC.jobs = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.isWorker && window.workerClient==='RTC'){renderWorkerView();return;}
+    if(window.CLIENT==='RTC'){ renderJobs(); recalcStats('RTC'); renderDashboard(); updateMissingBadge(); }
+  });
+  window.fbListen('Ventia/jobs', val => {
+    DB.Ventia.jobs = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.isWorker && window.workerClient==='Ventia'){renderWorkerView();return;}
+    if(window.CLIENT==='Ventia'){ renderJobs(); recalcStats('Ventia'); renderDashboard(); updateMissingBadge(); }
+  });
+  window.fbListen('RTC/photos', val => {
+    DB.RTC.photos = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='RTC') renderPhotos();
+  });
+  window.fbListen('Ventia/photos', val => {
+    DB.Ventia.photos = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='Ventia') renderPhotos();
+  });
+  window.fbListen('RTC/variations', val => {
+    DB.RTC.variations = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='RTC') renderVars();
+  });
+  window.fbListen('Ventia/variations', val => {
+    DB.Ventia.variations = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='Ventia') renderVars();
+  });
+  window.fbListen('RTC/claims', val => {
+    DB.RTC.claims = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='RTC'){ renderClaims(); recalcStats('RTC'); renderDashboard(); }
+  });
+  window.fbListen('Ventia/claims', val => {
+    DB.Ventia.claims = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='Ventia'){ renderClaims(); recalcStats('Ventia'); renderDashboard(); }
+  });
+  window.fbListen('RTC/workOrders', val => {
+    DB.RTC.workOrders = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='RTC') renderWOs();
+  });
+  window.fbListen('Ventia/workOrders', val => {
+    DB.Ventia.workOrders = val ? Object.entries(val).map(([k,v])=>({...v,_key:k})) : [];
+    if(window.CLIENT==='Ventia') renderWOs();
+  });
+  window.fbListen('convos', val => {
+    window.convos = val ? Object.entries(val).map(([k,v])=>({...v,id:k,msgs:v.msgs?Object.values(v.msgs):[]})) : [];
+    renderMsgConvoList();
+  });
+  window.fbListen('notifs', val => {
+    window.notifs = val ? Object.values(val) : [];
+    renderNotifs();
+  });
+  window.fbListen('notes/RTC', val => { if(window.CLIENT==='RTC') renderNotes(val); });
+  window.fbListen('notes/Ventia', val => { if(window.CLIENT==='Ventia') renderNotes(val); });
+}
+</script>
+
+<script>
+// ===== STATE =====
+window.CLIENT = 'RTC';
+let editIdxJob = -1, editIdxPhoto = -1, editIdxVar = -1, editIdxClaim = -1, editIdxWO = -1;
+let activeConvoId = null;
+
+// Local DB — gets populated from Firebase listeners above
+const DB = {
+  RTC: {
+    stats:{total:0,completed:0,incomplete:0,attention:0,claims:0},
+    ongoing:0,vars:0,issues:0,tasks:0,
+    jobs:[],photos:[],variations:[],claims:[],workOrders:[],
+    activity:[],dashClaims:[]
+  },
+  Ventia:{
+    stats:{total:0,completed:0,incomplete:0,attention:0,claims:0},
+    ongoing:0,vars:0,issues:0,tasks:0,
+    jobs:[],photos:[],variations:[],claims:[],workOrders:[],
+    activity:[],dashClaims:[]
+  }
+};
+
+window.convos = [];
+window.notifs = [];
+
+// Recalculate dashboard stats from live data
+function recalcStats(client){
+  const jobs = DB[client].jobs;
+  const claims = DB[client].claims;
+  DB[client].stats.total = jobs.length;
+  DB[client].stats.completed = jobs.filter(j=>j.status==='Completed').length;
+  DB[client].stats.incomplete = jobs.filter(j=>j.status==='Incomplete').length;
+  DB[client].stats.attention = jobs.filter(j=>j.status==='Awaiting Photos'||j.status==='Incomplete').length;
+  DB[client].stats.claims = claims.length;
+  DB[client].ongoing = jobs.filter(j=>j.status==='In Progress').length;
+  // Build dashClaims from last 3 claims
+  DB[client].dashClaims = [];
+  // Build activity from last 3 jobs
+  const colors=['#2563a8','#e8640a','#2a8a6a','#c0392b','#d4890a'];
+  DB[client].activity = jobs.slice(0,3).map((j,i)=>({name:j.worker||'Unknown',txt:`${j.type} at ${j.addr}`,time:j.date,col:colors[i%colors.length]}));
+}
+
+// ===== LOGIN =====
+function doLogin(){
+  const email = document.getElementById('lemail').value.trim();
+  const pass = document.getElementById('lpass').value;
+  if(!email||!pass){
+    document.getElementById('lerr').style.display='block';
+    document.getElementById('lerr').textContent='Please enter your email and password.';
+    return;
+  }
+  document.getElementById('lbtn-text').textContent='Signing in...';
+  window.fbSignIn(email, pass)
+    .then(() => {
+      // onAuthStateChanged handles showing the app
+      document.getElementById('lerr').style.display='none';
+    })
+    .catch(err => {
+      document.getElementById('lerr').style.display='block';
+      document.getElementById('lerr').textContent='Incorrect email or password. Please try again.';
+      document.getElementById('lbtn-text').textContent='Sign In →';
+    });
+}
+
+function doSignOut(){
+  if(confirm('Are you sure you want to sign out?')){
+    window.fbSignOut();
+  }
+}
+function setToday(){
+  const t=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type="date"]').forEach(e=>e.value=t);
+}
+
+// ===== NAV =====
+function nav(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);
+  if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',jobs:'Jobs',photos:'Worker Submission Log',variations:'Variations',missing:'Missing Photos',messages:'Messages',reports:'Reports',settings:'Settings'};
+  if(page==='settings')setTimeout(loadWorkersList,300);
+  document.getElementById('ptitle').textContent=titles[page]||page;
+  const renders={jobs:renderJobs,photos:renderPhotos,variations:renderVars,missing:renderMissingPhotos,messages:renderMsgConvoList};
+  if(renders[page])renders[page]();
+  closeNotifPanel();
+}
+
+// ===== CLIENT SWITCH =====
+function switchClient(c){
+  CLIENT=c;
+  document.getElementById('btn-rtc').classList.toggle('active',c==='RTC');
+  document.getElementById('btn-ven').classList.toggle('active',c==='Ventia');
+  document.getElementById('jobs-h').textContent='Jobs — '+c;
+  renderDashboard();renderJobs();renderPhotos();renderVars();renderClaims();renderWOs();
+  // Re-fetch notes for new client
+  window.fbGet('notes/'+c).then(val=>renderNotes(val));
+  toast('Switched to '+c,'s');
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const d=DB[CLIENT],s=d.stats;
+  document.getElementById('stat-cards').innerHTML=
+    sc('org','M20 6h-2.18c.07-.44.18-.88.18-1.33C18 2.55 15.96.5 13.5.5c-1.38 0-2.64.68-3.5 1.74C9.14 1.18 7.88.5 6.5.5 4.04.5 2 2.55 2 4.67c0 .45.11.89.18 1.33H0v14h24V6z','Total Jobs',s.total,"navFilterJobs('')")+
+    sc('grn','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z','Completed',s.completed,"navFilterJobs('Completed')")+
+    sc('red','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z','Incompletes',s.incomplete,"navFilterJobs('Incomplete')")+
+    sc('amb','M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z','Awaiting Attention',s.attention,"navFilterJobs('Awaiting Photos')")+
+    `<div class="sc nvy" onclick="nav('missing',document.querySelectorAll('.ni')[4])">
+      <div class="sc-top"><div class="sc-ico"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" fill="white"/></svg></div>
+      <span class="sc-lbl">Progress Claims</span></div><div class="sc-val">${s.claims}</div></div>`;
+  document.getElementById('ov-grid').innerHTML=
+    `<div class="ov-mini"><div class="ov-lbl">Ongoing Jobs</div><div class="ov-val">${d.ongoing}</div><button class="vbtn" onclick="nav('jobs',document.querySelectorAll('.ni')[1])">View →</button></div>`+
+    `<div class="ov-mini"><div class="ov-lbl">Pending Variations</div><div class="ov-val">${d.vars}</div><button class="vbtn" onclick="nav('variations',document.querySelectorAll('.ni')[3])">View →</button></div>`+
+    `<div class="ov-mini"><div class="ov-lbl">Site Issues</div><div class="ov-val">${d.issues}</div><button class="vbtn" onclick="nav('jobs',document.querySelectorAll('.ni')[1])">View →</button></div>`+
+    `<div class="ov-mini"><div class="ov-lbl">Tasks Awaiting</div><div class="ov-val">${d.tasks}</div><button class="vbtn" onclick="nav('jobs',document.querySelectorAll('.ni')[1])">View →</button></div>`;
+  document.getElementById('act-list').innerHTML=d.activity.map(a=>
+    `<div class="act-item"><div class="av" style="background:${a.col}">${a.name[0]}</div><div><div class="act-name">${a.name}</div><div class="act-txt">${a.txt}</div><div class="act-time">${a.time}</div></div></div>`).join('');
+  document.getElementById('dash-claims').innerHTML=d.dashClaims.length
+    ?d.dashClaims.map(c=>`<div class="cl-item" onclick="nav('missing',document.querySelectorAll('.ni')[4])"><div class="cl-name">${c.name}</div><div class="cl-detail">${c.detail}</div><div class="cl-time">${c.time}</div></div>`).join('')
+    :'<p style="color:var(--light);font-size:13px;padding:8px 0">No claims yet.</p>';
+  // Load saved notes for current client
+  window.fbGet && window.fbGet('notes/'+CLIENT).then(val=>renderNotes(val)).catch(()=>{});
+}
+function sc(cls,path,lbl,val,onclick){
+  return`<div class="sc ${cls}" onclick="${onclick}" style="cursor:pointer" title="Click to view"><div class="sc-top"><div class="sc-ico"><svg viewBox="0 0 24 24"><path d="${path}" fill="white"/></svg></div><span class="sc-lbl">${lbl}</span></div><div class="sc-val">${val}</div></div>`;
+}
+
+// ===== NAV WITH FILTER =====
+function navFilterJobs(status){
+  nav('jobs', document.querySelectorAll('.ni')[1]);
+  setTimeout(()=>{
+    const sf = document.getElementById('jobs-status-filter');
+    if(sf){ sf.value = status; renderJobs(); }
+  }, 100);
+}
+
+// ===== TAG =====
+function tag(s){
+  const m={Completed:'tg','In Progress':'tb','Awaiting Photos':'ta',Incomplete:'tr',Pending:'ty','Pending Approval':'ta',Approved:'tg',Rejected:'tr',Submitted:'tb',Paid:'tg'};
+  return`<span class="tag ${m[s]||'ty'}"><span class="dot"></span>${s}</span>`;
+}
+
+// ===== JOBS =====
+function renderJobs(){
+  const jobs=DB[CLIENT].jobs;
+  const tb=document.getElementById('jobs-tb');
+  const q=(document.getElementById('jobs-search')?.value||'').toLowerCase();
+  const sf=document.getElementById('jobs-status-filter')?.value||'';
+  const tf=document.getElementById('jobs-type-filter')?.value||'';
+  const f=jobs.filter(j=>(!q||(j.wo+j.addr+j.worker+j.type).toLowerCase().includes(q))&&(!sf||j.status===sf)&&(!tf||j.type===tf));
+  if(!f.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty"><p>${jobs.length?'No jobs match your filters.':'No jobs yet. Click + Add Job to get started.'}</p></div></td></tr>`;return}
+  tb.innerHTML=f.map(j=>{
+    const i=jobs.indexOf(j);
+    return`<tr onclick="viewJob(${i})">
+      <td><strong>${j.wo}</strong></td><td>${j.addr}</td>
+      <td style="font-size:12px;color:var(--mid)">${j.territory||'—'}</td>
+      <td>${j.type||'—'}</td><td>${j.worker||'—'}</td>
+      <td style="text-align:center">${j.before?'✅':'❌'}</td>
+      <td style="text-align:center">${j.after?'✅':'❌'}</td>
+      <td onclick="event.stopPropagation()">${j.drive?`<a href="${j.drive}" target="_blank" class="dl">📁 Open</a>`:'<span style="color:var(--light)">—</span>'}</td>
+      <td>${tag(j.status)}</td><td style="color:var(--light);font-size:12px">${j.date}</td>
+      <td onclick="event.stopPropagation()"><div style="display:flex;gap:5px">
+        <button class="ab abe" onclick="openEditJob(${i})">✏️ Edit</button>
+        <button class="ab" style="background:#e8f5e9;color:#2a7a4a" onclick="duplicateJobToWO(${i})">📋 → WO</button>
+        <button class="ab abd" onclick="confirmDel('job',${i})">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function viewJob(i){
+  const j=DB[CLIENT].jobs[i];
+  if(!j)return;
+  document.getElementById('m-job-detail-body').innerHTML=`
+    <div class="jd-row">
+      <div class="jd-field"><div class="jd-label">Work Order #</div><div class="jd-val">${j.wo}</div></div>
+      <div class="jd-field"><div class="jd-label">Date</div><div class="jd-val">${j.date}</div></div>
+    </div>
+    <div class="jd-row"><div class="jd-field" style="grid-column:1/-1"><div class="jd-label">Property Address</div><div class="jd-val">${j.addr}</div></div></div>
+    <div class="jd-row">
+      <div class="jd-field"><div class="jd-label">Work Type</div><div class="jd-val">${j.type||'—'}</div></div>
+      <div class="jd-field"><div class="jd-label">Work Code</div><div class="jd-val">${j.code||'—'}</div></div>
+    </div>
+    <div class="jd-row">
+      <div class="jd-field"><div class="jd-label">Territory</div><div class="jd-val">${j.territory||'—'}</div></div>
+      <div class="jd-field"><div class="jd-label">Client</div><div class="jd-val">${window.CLIENT}</div></div>
+    </div>
+    <div class="jd-row">
+      <div class="jd-field"><div class="jd-label">Assigned Worker</div><div class="jd-val">${j.worker||'—'}</div></div>
+      <div class="jd-field"><div class="jd-label">Status</div><div class="jd-val">${tag(j.status)}</div></div>
+    </div>
+    <div class="jd-row">
+      <div class="jd-field"><div class="jd-label">Before Photo</div><div class="jd-val">${j.before?'✅ Received':'❌ Missing'}</div></div>
+      <div class="jd-field"><div class="jd-label">After Photo</div><div class="jd-val">${j.after?'✅ Received':'❌ Missing'}</div></div>
+    </div>
+    ${j.drive?`<div class="jd-row"><div class="jd-field" style="grid-column:1/-1"><div class="jd-label">Google Drive Folder</div><div class="jd-val"><a href="${j.drive}" target="_blank" class="dl">📁 Open Drive Folder</a></div></div></div>`:''}
+    ${(j.workItems&&j.workItems.length)?`
+    <div style="margin-top:14px">
+      <div class="jd-label" style="margin-bottom:8px">WORK ITEMS LOG</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+          <thead><tr style="background:#f7f4ef">
+            <th style="text-align:left;padding:8px 10px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Date</th>
+            <th style="text-align:left;padding:8px 10px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Description</th>
+            <th style="text-align:left;padding:8px 10px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Worker</th>
+            <th style="text-align:center;padding:8px 10px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Before</th>
+            <th style="text-align:center;padding:8px 10px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">After</th>
+            <th style="text-align:left;padding:8px 10px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Status</th>
+          </tr></thead>
+          <tbody>
+            ${j.workItems.map(wi=>`<tr style="border-bottom:1px solid #f0ebe1">
+              <td style="padding:8px 10px;color:var(--light);font-size:12px">${wi.date||'—'}</td>
+              <td style="padding:8px 10px;font-weight:500">${wi.desc||'—'}</td>
+              <td style="padding:8px 10px;color:var(--mid)">${wi.worker||'—'}</td>
+              <td style="padding:8px 10px;text-align:center">${wi.before==='Yes'?'✅':'❌'}</td>
+              <td style="padding:8px 10px;text-align:center">${wi.after==='Yes'?'✅':'❌'}</td>
+              <td style="padding:8px 10px">${wiTag(wi.status)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`:''}
+    ${(j.notes&&(Array.isArray(j.notes)?j.notes.length:j.notes))?`
+    <div style="margin-top:14px">
+      <div class="jd-label" style="margin-bottom:8px">NOTES</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${(Array.isArray(j.notes)?j.notes:[{txt:j.notes,by:'',time:''}]).map(n=>`
+          <div style="background:#f7f4ef;border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+            <div style="font-size:13px;color:var(--text);line-height:1.5">${n.txt}</div>
+            <div style="font-size:11px;color:var(--light);margin-top:4px">📝 ${n.by||'Unknown'} · ${n.time||''}</div>
+          </div>`).join('')}
+      </div>
+    </div>`:''}
+  `;
+  document.getElementById('job-detail-edit-btn').onclick=()=>{closeM('m-job-detail');openEditJob(i)};
+  openM('m-job-detail');
+}
+
+function openEditJob(i){
+  editIdxJob=i;
+  if(i>=0){
+    const j=DB[CLIENT].jobs[i];
+    document.getElementById('m-job-title').textContent='✏️ Edit Job';
+    document.getElementById('j-save-btn').textContent='💾 Save Changes';
+    document.getElementById('j-wo').value=j.wo;
+    document.getElementById('j-date').value=j.date;
+    document.getElementById('j-addr').value=j.addr;
+    document.getElementById('j-type').value=j.type;
+    document.getElementById('j-code').value=j.code||'';
+    document.getElementById('j-worker').value=j.worker||'';
+    document.getElementById('j-status').value=j.status;
+    document.getElementById('j-drive').value=j.drive||'';
+    document.getElementById('j-territory').value=j.territory||'';
+    document.getElementById('j-before').checked=j.before;
+    document.getElementById('j-after').checked=j.after;
+    window._editingJobNotes = Array.isArray(j.notes) ? [...j.notes] : (j.notes ? [{txt:j.notes, by:'Legacy', time:'Previously', ts:0}] : []);
+    window._editingWorkItems = Array.isArray(j.workItems) ? [...j.workItems] : [];
+    renderJobNotesList();
+    renderWorkItemsList();
+  } else {
+    document.getElementById('m-job-title').textContent='Add New Job';
+    document.getElementById('j-save-btn').textContent='Save Job';
+    clearFields(['j-wo','j-addr','j-code','j-worker','j-drive','j-note-input','j-territory']);
+    window._editingJobNotes = [];
+    window._editingWorkItems = [];
+    renderJobNotesList();
+    renderWorkItemsList();
+    document.getElementById('j-type').value='';
+    document.getElementById('j-status').value='In Progress';
+    document.getElementById('j-before').checked=false;
+    document.getElementById('j-after').checked=false;
+    setToday();
+  }
+  openM('m-job');
+}
+
+function saveJob(){
+  const wo=document.getElementById('j-wo').value.trim();
+  const addr=document.getElementById('j-addr').value.trim();
+  const type=document.getElementById('j-type').value;
+  if(!wo||!addr||!type){toast('WO #, Address and Type are required','e');return}
+  const newStatus = document.getElementById('j-status').value;
+  const workItems = window._editingWorkItems||[];
+  // COMPLETION READINESS CHECK
+  if(newStatus==='Completed' && workItems.length>0){
+    const blockers = workItems.filter(wi=>wi.status==='Pending'||wi.status==='Photos Missing');
+    if(blockers.length>0){
+      const list = blockers.map(b=>'• '+b.desc+' ('+b.status+')').join('\n');
+      const proceed = confirm('⚠️ Completion Warning\n\nThis job has '+blockers.length+' work item(s) not yet done:\n\n'+list+'\n\nAre you sure you want to mark this job as Completed anyway?');
+      if(!proceed)return;
+    }
+  }
+  const obj={wo,addr,type,date:document.getElementById('j-date').value,code:document.getElementById('j-code').value,worker:document.getElementById('j-worker').value,status:newStatus,drive:document.getElementById('j-drive').value,territory:document.getElementById('j-territory').value||'',before:document.getElementById('j-before').checked,after:document.getElementById('j-after').checked,notes:window._editingJobNotes||[],workItems};
+  if(editIdxJob>=0){
+    const key=DB[window.CLIENT].jobs[editIdxJob]._key;
+    window.fbSet(window.CLIENT+'/jobs/'+key,obj).then(()=>{toast('Job updated!','s');updateMissingBadge();}).catch(()=>toast('Save failed','e'));
+  } else {
+    window.fbPush(window.CLIENT+'/jobs',obj).then(()=>{toast('Job added!','s');updateMissingBadge();}).catch(()=>toast('Save failed','e'));
+  }
+  closeM('m-job');
+}
+
+// ===== PHOTOS =====
+let _photoDateFilter = 'all';
+let _photoDateValue = '';
+
+function filterPhotosByDate(mode){
+  _photoDateFilter = mode;
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now()-86400000).toISOString().split('T')[0];
+  const lbl = document.getElementById('photos-filter-label');
+  const dateInput = document.getElementById('photos-date-filter');
+  if(mode==='today'){
+    _photoDateValue = today;
+    if(lbl)lbl.textContent = 'Showing: Today ('+today+')';
+    if(dateInput)dateInput.value = today;
+  } else if(mode==='yesterday'){
+    _photoDateValue = yesterday;
+    if(lbl)lbl.textContent = 'Showing: Yesterday ('+yesterday+')';
+    if(dateInput)dateInput.value = yesterday;
+  } else if(mode==='custom'){
+    _photoDateValue = dateInput?dateInput.value:'';
+    if(lbl)lbl.textContent = _photoDateValue ? 'Showing: '+_photoDateValue : 'All entries';
+  } else {
+    _photoDateValue = '';
+    if(lbl)lbl.textContent = '';
+    if(dateInput)dateInput.value = '';
+  }
+  renderPhotos();
+}
+
+function renderPhotos(){
+  const allItems=DB[CLIENT].photos||[];
+  const tb=document.getElementById('photos-tb');
+  // Apply date filter
+  const items = (_photoDateFilter!=='all' && _photoDateValue)
+    ? allItems.filter(p=>p.date===_photoDateValue)
+    : allItems;
+  if(!allItems.length){
+    tb.innerHTML='<tr><td colspan="8"><div class="empty"><p>No entries yet. Click + Add Entry.</p></div></td></tr>';
+    return;
+  }
+  if(!items.length){
+    const dateStr=_photoDateValue||'selected date';
+    tb.innerHTML='<tr><td colspan="8"><div class="empty"><p>No entries found for '+dateStr+'.</p></div></td></tr>';
+    return;
+  }
+  tb.innerHTML=items.map((p,i)=>{
+    const realIdx=allItems.indexOf(p);
+    return`<tr>
+      <td style="color:var(--light);font-size:12px">${p.date||'—'}</td>
+      <td><strong>${p.wo||'—'}</strong></td>
+      <td style="color:var(--mid)">${p.worker||'—'}</td>
+      <td style="font-size:12.5px">${p.desc||'—'}</td>
+      <td style="text-align:center">${p.before?'✅':'❌'}</td>
+      <td style="text-align:center">${p.after?'✅':'❌'}</td>
+      <td style="font-size:12px;color:var(--mid)">${p.notes||'—'}</td>
+      <td><div style="display:flex;gap:5px">
+        <button class="ab abe" onclick="openEditPhoto(${realIdx})">✏️ Edit</button>
+        <button class="ab abd" onclick="confirmDel('photo',${realIdx})">🗑 Del</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function openEditPhoto(i){
+  editIdxPhoto=i;
+  document.getElementById('m-photo-title').textContent=i>=0?'✏️ Edit Submission Entry':'Add Submission Entry';
+  if(i>=0){
+    const p=DB[CLIENT].photos[i];
+    document.getElementById('ph-wo').value=p.wo||'';
+    document.getElementById('ph-date').value=p.date||'';
+    document.getElementById('ph-worker').value=p.worker||'';
+    document.getElementById('ph-desc').value=p.desc||'';
+    document.getElementById('ph-before').checked=p.before||false;
+    document.getElementById('ph-after').checked=p.after||false;
+    document.getElementById('ph-notes').value=p.notes||'';
+  } else {
+    clearFields(['ph-wo','ph-desc','ph-notes']);
+    document.getElementById('ph-worker').value='';
+    document.getElementById('ph-before').checked=false;
+    document.getElementById('ph-after').checked=false;
+    setToday();
+  }
+  openM('m-photo');
+}
+
+function savePhoto(){
+  const wo=document.getElementById('ph-wo').value.trim();
+  const worker=document.getElementById('ph-worker').value.trim();
+  const desc=document.getElementById('ph-desc').value.trim();
+  if(!wo){toast('Work Order # is required','e');return}
+  if(!worker){toast('Please select a worker','e');return}
+  if(!desc){toast('Work Description is required','e');return}
+  const obj={wo,worker,desc,date:document.getElementById('ph-date').value,before:document.getElementById('ph-before').checked,after:document.getElementById('ph-after').checked,notes:document.getElementById('ph-notes').value};
+  if(editIdxPhoto>=0){
+    const key=DB[window.CLIENT].photos[editIdxPhoto]._key;
+    window.fbSet(window.CLIENT+'/photos/'+key,obj).then(()=>toast('Submission entry updated!','s')).catch(()=>toast('Save failed','e'));
+  } else {
+    window.fbPush(window.CLIENT+'/photos',obj).then(()=>toast('Submission entry added!','s')).catch(()=>toast('Save failed','e'));
+  }
+  closeM('m-photo');
+}
+
+// ===== VARIATIONS =====
+function renderVars(){
+  const items=DB[CLIENT].variations;
+  const tb=document.getElementById('var-tb');
+  if(!items.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><p>No variations yet.</p></div></td></tr>';return}
+  tb.innerHTML=items.map((v,i)=>`<tr>
+    <td><strong>${v.wo}</strong></td><td>${v.addr}</td>
+    <td style="font-size:12.5px;max-width:160px">${v.desc}</td>
+    <td style="font-size:12px;color:var(--mid)">${v.code||'—'}</td>
+    <td style="text-align:center">${v.evidence?'✅':'—'}</td>
+    <td><strong>${v.amt?'$'+parseFloat(v.amt).toFixed(2):'—'}</strong></td>
+    <td>${tag(v.status)}</td><td style="color:var(--light);font-size:12px">${v.date}</td>
+    <td><div style="display:flex;gap:5px">
+      <button class="ab abe" onclick="openEditVar(${i})">✏️ Edit</button>
+      <button class="ab abd" onclick="confirmDel('var',${i})">🗑 Del</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function openEditVar(i){
+  editIdxVar=i;
+  document.getElementById('m-var-title').textContent=i>=0?'✏️ Edit Variation':'Add Variation';
+  if(i>=0){
+    const v=DB[CLIENT].variations[i];
+    document.getElementById('v-wo').value=v.wo||'';
+    document.getElementById('v-date').value=v.date||'';
+    document.getElementById('v-addr').value=v.addr||'';
+    document.getElementById('v-desc').value=v.desc||'';
+    document.getElementById('v-code').value=v.code||'';
+    document.getElementById('v-evidence').checked=v.evidence||false;
+    document.getElementById('v-amt').value=v.amt||'';
+    document.getElementById('v-status').value=v.status||'Pending Approval';
+  } else {
+    clearFields(['v-wo','v-addr','v-desc','v-amt','v-code']);
+    document.getElementById('v-evidence').checked=false;
+    setToday();
+  }
+  openM('m-var');
+}
+
+function saveVar(){
+  const wo=document.getElementById('v-wo').value.trim();
+  const code=document.getElementById('v-code').value.trim();
+  if(!wo){toast('WO # is required','e');return}
+  if(!code){toast('Work Code is required','e');return}
+  const obj={wo,date:document.getElementById('v-date').value,addr:document.getElementById('v-addr').value,desc:document.getElementById('v-desc').value,code,evidence:document.getElementById('v-evidence').checked,amt:document.getElementById('v-amt').value,status:document.getElementById('v-status').value};
+  if(editIdxVar>=0){
+    const key=DB[window.CLIENT].variations[editIdxVar]._key;
+    window.fbSet(window.CLIENT+'/variations/'+key,obj).then(()=>toast('Variation updated!','s')).catch(()=>toast('Save failed','e'));
+  } else {
+    window.fbPush(window.CLIENT+'/variations',obj).then(()=>toast('Variation added!','s')).catch(()=>toast('Save failed','e'));
+  }
+  closeM('m-var');
+}
+
+// ===== CLAIMS =====
+function renderClaims(){
+  const items=DB[CLIENT].claims;
+  const tb=document.getElementById('claims-tb');
+  if(!items.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><p>No progress claims yet.</p></div></td></tr>';return}
+  tb.innerHTML=items.map((c,i)=>`<tr>
+    <td><strong>${c.num}</strong></td><td>${c.wo}</td><td>${c.addr}</td>
+    <td><strong>$${parseFloat(c.amt||0).toFixed(2)}</strong></td>
+    <td>${tag(c.status)}</td><td style="color:var(--light);font-size:12px">${c.date}</td>
+    <td><div style="display:flex;gap:5px">
+      <button class="ab abe" onclick="openEditClaim(${i})">✏️ Edit</button>
+      <button class="ab abd" onclick="confirmDel('claim',${i})">🗑 Del</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function openEditClaim(i){
+  editIdxClaim=i;
+  document.getElementById('m-claim-title').textContent=i>=0?'✏️ Edit Progress Claim':'Add Progress Claim';
+  if(i>=0){
+    const c=DB[CLIENT].claims[i];
+    document.getElementById('c-num').value=c.num;document.getElementById('c-wo').value=c.wo;
+    document.getElementById('c-addr').value=c.addr;document.getElementById('c-amt').value=c.amt;
+    document.getElementById('c-status').value=c.status;document.getElementById('c-notes').value=c.notes||'';
+  } else {clearFields(['c-num','c-wo','c-addr','c-amt','c-notes']);}
+  openM('m-claim');
+}
+
+function saveClaim(){
+  const num=document.getElementById('c-num').value.trim();
+  if(!num){toast('Claim # is required','e');return}
+  const obj={num,wo:document.getElementById('c-wo').value,addr:document.getElementById('c-addr').value,amt:document.getElementById('c-amt').value,status:document.getElementById('c-status').value,notes:document.getElementById('c-notes').value,date:new Date().toLocaleDateString('en-AU')};
+  if(editIdxClaim>=0){
+    const key=DB[window.CLIENT].claims[editIdxClaim]._key;
+    window.fbSet(window.CLIENT+'/claims/'+key,obj).then(()=>toast('Claim updated!','s')).catch(()=>toast('Save failed','e'));
+  } else {
+    window.fbPush(window.CLIENT+'/claims',obj).then(()=>toast('Claim added!','s')).catch(()=>toast('Save failed','e'));
+  }
+  closeM('m-claim');
+}
+
+// ===== WORK ORDERS =====
+function renderWOs(){
+  const items=DB[CLIENT].workOrders;
+  const tb=document.getElementById('wo-tb');
+  if(!items.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><p>No work orders yet.</p></div></td></tr>';return}
+  tb.innerHTML=items.map((w,i)=>`<tr>
+    <td><strong>${w.num}</strong></td><td>${w.addr}</td><td>${w.worker}</td>
+    <td>${w.type}</td><td style="color:var(--light);font-size:12px">${w.date}</td>
+    <td>${tag(w.status)}</td>
+    <td><div style="display:flex;gap:5px">
+      <button class="ab abe" onclick="openEditWO(${i})">✏️ Edit</button>
+      <button class="ab" style="background:#e8f5e9;color:#2a7a4a" onclick="duplicateWOToJob(${i})">📋 → Job</button>
+      <button class="ab abd" onclick="confirmDel('wo',${i})">🗑 Del</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function openEditWO(i){
+  editIdxWO=i;
+  document.getElementById('m-wo-title').textContent=i>=0?'✏️ Edit Work Order':'Add Work Order';
+  if(i>=0){
+    const w=DB[CLIENT].workOrders[i];
+    document.getElementById('w-num').value=w.num;document.getElementById('w-date').value=w.date;
+    document.getElementById('w-addr').value=w.addr;document.getElementById('w-worker').value=w.worker;
+    document.getElementById('w-type').value=w.type;document.getElementById('w-status').value=w.status;
+    document.getElementById('w-notes').value=w.notes||'';
+  } else {clearFields(['w-num','w-addr','w-worker','w-notes']);document.getElementById('w-type').value='';setToday();}
+  openM('m-wo');
+}
+
+function saveWO(){
+  const num=document.getElementById('w-num').value.trim();
+  if(!num){toast('WO # is required','e');return}
+  const obj={num,date:document.getElementById('w-date').value,addr:document.getElementById('w-addr').value,worker:document.getElementById('w-worker').value,type:document.getElementById('w-type').value,status:document.getElementById('w-status').value,notes:document.getElementById('w-notes').value};
+  if(editIdxWO>=0){
+    const key=DB[window.CLIENT].workOrders[editIdxWO]._key;
+    window.fbSet(window.CLIENT+'/workOrders/'+key,obj).then(()=>toast('Work Order updated!','s')).catch(()=>toast('Save failed','e'));
+  } else {
+    window.fbPush(window.CLIENT+'/workOrders',obj).then(()=>toast('Work Order added!','s')).catch(()=>toast('Save failed','e'));
+  }
+  closeM('m-wo');
+}
+
+// ===== DUPLICATE FUNCTIONS =====
+function duplicateJobToWO(i){
+  const j=DB[window.CLIENT].jobs[i];
+  if(!j)return;
+  const obj={num:j.wo,date:j.date,addr:j.addr,worker:j.worker||'',type:j.type,status:'Pending',notes:j.notes||''};
+  window.fbPush(window.CLIENT+'/workOrders',obj)
+    .then(()=>toast('Duplicated to Work Orders! ✅','s'))
+    .catch(()=>toast('Duplicate failed','e'));
+}
+
+function duplicateWOToJob(i){
+  const w=DB[window.CLIENT].workOrders[i];
+  if(!w)return;
+  const obj={wo:w.num,addr:w.addr,type:w.type||'Repair & Maintenance',code:'',worker:w.worker||'',status:'In Progress',date:w.date,drive:'',before:false,after:false,notes:w.notes||''};
+  window.fbPush(window.CLIENT+'/jobs',obj)
+    .then(()=>toast('Duplicated to Jobs! ✅','s'))
+    .catch(()=>toast('Duplicate failed','e'));
+}
+
+// ===== DELETE =====
+function confirmDel(type,i){
+  document.getElementById('confirm-yes-btn').onclick=()=>{
+    const map={job:'jobs',photo:'photos',var:'variations',claim:'claims',wo:'workOrders'};
+    const key=DB[window.CLIENT][map[type]][i]._key;
+    window.fbRemove(window.CLIENT+'/'+map[type]+'/'+key)
+      .then(()=>toast('Deleted successfully','s'))
+      .catch(()=>toast('Delete failed — check connection','e'));
+    closeM('m-confirm');
+  };
+  openM('m-confirm');
+}
+
+// ===== MESSAGES =====
+function getSenderName(){
+  const email = window.currentUser ? window.currentUser.email : 'Me';
+  return window.getDisplayName ? window.getDisplayName(email) : (email.split('@')[0] || 'Me');
+}
+
+function renderMsgConvoList(){
+  const list=document.getElementById('msg-convo-list');
+  list.innerHTML=convos.map(c=>`
+    <div class="msg-convo${activeConvoId===c.id?' active':''}" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+      <div style="flex:1;min-width:0" onclick="openConvo('${c.id}')">
+        <div class="mc-name">${c.name}</div>
+        <div class="mc-prev">${c.msgs.length?c.msgs[c.msgs.length-1].txt:'No messages'}</div>
+        <div class="mc-time">${c.msgs.length?c.msgs[c.msgs.length-1].time:''}</div>
+      </div>
+      <button onclick="deleteConvo('${c.id}')" style="background:#fde0de;border:none;border-radius:6px;padding:4px 8px;font-size:11px;color:#a02020;cursor:pointer;flex-shrink:0" title="Delete conversation">🗑</button>
+    </div>`).join('');
+  const unread=convos.filter(c=>c.unread).length;
+  const b=document.getElementById('msg-badge');
+  b.style.display=unread?'inline':'none';
+  if(unread)b.textContent=unread;
+  if(activeConvoId)openConvo(activeConvoId);
+}
+
+function deleteConvo(id){
+  if(!confirm('Delete this conversation? This cannot be undone.'))return;
+  window.fbRemove('convos/'+id)
+    .then(()=>{
+      if(activeConvoId===id){
+        activeConvoId=null;
+        document.getElementById('msg-main-area').innerHTML='<div class="msg-empty"><span style="font-size:36px">💬</span><p>Select a conversation<br>or start a new one</p></div>';
+      }
+      toast('Conversation deleted','s');
+    })
+    .catch(()=>toast('Delete failed','e'));
+}
+
+function openConvo(id){
+  activeConvoId=id;
+  const c=convos.find(x=>x.id===id);
+  if(!c)return;
+  const myEmail = window.currentUser ? window.currentUser.email : '';
+  const area=document.getElementById('msg-main-area');
+  area.innerHTML=`
+    <div class="msg-main-hdr" style="display:flex;justify-content:space-between;align-items:center">
+      <span>${c.name}</span>
+      <span style="font-size:11px;color:var(--light);font-weight:400">Sending as: <strong>${getSenderName()}</strong></span>
+    </div>
+    <div class="msg-chat" id="chat-area">${c.msgs.map(m=>{
+      const isMe = m.senderEmail ? m.senderEmail===myEmail : m.me;
+      return`<div>
+        <div style="font-size:10.5px;font-weight:700;color:var(--light);margin-bottom:2px;${isMe?'text-align:right;padding-right:4px':'padding-left:4px'}">${m.from||getSenderName()}</div>
+        <div class="bub ${isMe?'sent':'recv'}">${m.txt}<div class="bub-time">${m.time}</div></div>
+      </div>`;
+    }).join('')}
+    </div>
+    <div class="msg-inp-row">
+      <input class="msg-inp" id="msg-inp-field" placeholder="Type a message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg('${id}')}">
+      <button class="msg-send" onclick="sendMsg('${id}')">Send ➤</button>
+    </div>`;
+  const chat=document.getElementById('chat-area');
+  if(chat)setTimeout(()=>chat.scrollTop=chat.scrollHeight,50);
+  renderMsgConvoList();
+}
+
+function sendMsg(id){
+  const inp=document.getElementById('msg-inp-field');
+  const txt=inp?.value?.trim();
+  if(!txt)return;
+  const now=new Date();
+  const senderName=getSenderName();
+  const senderEmail=window.currentUser?window.currentUser.email:'';
+  const msg={from:senderName,senderEmail,txt,time:now.getHours()+':'+String(now.getMinutes()).padStart(2,'0'),me:true};
+  window.fbPush('convos/'+id+'/msgs',msg).catch(()=>toast('Message failed to send','e'));
+  inp.value='';
+  // Optimistically re-render
+  const c=convos.find(x=>x.id===id);
+  if(c){c.msgs.push(msg);openConvo(id);}
+}
+
+function createConvo(){
+  const name=document.getElementById('convo-name').value.trim();
+  const msg=document.getElementById('convo-msg').value.trim();
+  if(!name){toast('Please enter a conversation name','e');return}
+  const now=new Date();
+  const t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const convoData={name,unread:false};
+  window.fbPush('convos',convoData).then(ref=>{
+    const newId=ref.key;
+    const senderName=getSenderName();
+    const senderEmail=window.currentUser?window.currentUser.email:'';
+    if(msg) window.fbPush('convos/'+newId+'/msgs',{from:senderName,senderEmail,txt:msg,time:t,me:true});
+    activeConvoId=newId;
+    closeM('m-new-convo');
+    document.getElementById('convo-name').value='';
+    document.getElementById('convo-msg').value='';
+    toast('Conversation started!','s');
+  }).catch(()=>toast('Failed to create conversation','e'));
+}
+
+// ===== REPORTS =====
+function genReport(type){
+  const jobs=DB[CLIENT].jobs, d=DB[CLIENT];
+  let title='',html='';
+  if(type==='jobs'){
+    title='Jobs Summary — '+CLIENT;
+    const bs={};jobs.forEach(j=>bs[j.status]=(bs[j.status]||0)+1);
+    html=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">`+Object.entries(bs).map(([s,n])=>`<div style="background:#f7f4ef;border-radius:9px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--blue-dark)">${n}</div><div style="font-size:12px;color:var(--mid);margin-top:4px">${s}</div></div>`).join('')+`</div>`+
+      `<div class="tcard"><table><thead><tr><th>WO #</th><th>Address</th><th>Type</th><th>Worker</th><th>Status</th><th>Before</th><th>After</th></tr></thead><tbody>`+
+      jobs.map(j=>`<tr><td>${j.wo}</td><td>${j.addr}</td><td>${j.type}</td><td>${j.worker||'—'}</td><td>${tag(j.status)}</td><td>${j.before?'✅':'❌'}</td><td>${j.after?'✅':'❌'}</td></tr>`).join('')+`</tbody></table></div>`;
+  }
+  if(type==='photos'){
+    title='Photo Audit — '+CLIENT;
+    const miss=jobs.filter(j=>!j.before||!j.after);
+    html=`<p style="color:var(--mid);font-size:13.5px;margin-bottom:14px"><strong>${miss.length}</strong> job(s) have missing photos out of ${jobs.length} total.</p>`+
+      (miss.length?`<div class="tcard"><table><thead><tr><th>WO #</th><th>Address</th><th>Worker</th><th>Before</th><th>After</th><th>Status</th></tr></thead><tbody>`+
+      miss.map(j=>`<tr><td>${j.wo}</td><td>${j.addr}</td><td>${j.worker||'—'}</td><td>${j.before?'✅':'❌'}</td><td>${j.after?'✅':'❌'}</td><td>${tag(j.status)}</td></tr>`).join('')+`</tbody></table></div>`
+      :`<p style="color:var(--green);font-weight:700;font-size:14px">✅ All jobs have their photos!</p>`);
+  }
+  if(type==='claims'){
+    title='Progress Claims — '+CLIENT;
+    const cl=d.claims||[];
+    const total=cl.reduce((s,c)=>s+parseFloat(c.amt||0),0);
+    html=(cl.length?`<p style="color:var(--mid);font-size:13.5px;margin-bottom:14px">Total value: <strong>$${total.toFixed(2)}</strong> across ${cl.length} claim(s).</p><div class="tcard"><table><thead><tr><th>Claim #</th><th>WO #</th><th>Address</th><th>Amount</th><th>Status</th></tr></thead><tbody>`+
+      cl.map(c=>`<tr><td>${c.num}</td><td>${c.wo}</td><td>${c.addr}</td><td>$${parseFloat(c.amt||0).toFixed(2)}</td><td>${tag(c.status)}</td></tr>`).join('')+`</tbody></table></div>`
+      :`<div class="empty"><p>No claims yet.</p></div>`);
+  }
+  if(type==='variations'){
+    title='Variations — '+CLIENT;
+    const va=d.variations;
+    html=(va.length?`<div class="tcard"><table><thead><tr><th>WO #</th><th>Address</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody>`+
+      va.map(v=>`<tr><td>${v.wo}</td><td>${v.addr}</td><td>${v.desc}</td><td>$${parseFloat(v.amt||0).toFixed(2)}</td><td>${tag(v.status)}</td></tr>`).join('')+`</tbody></table></div>`
+      :`<div class="empty"><p>No variations yet.</p></div>`);
+  }
+  if(type==='incomplete'){
+    title='Incomplete / Awaiting Photos — '+CLIENT;
+    const inc=jobs.filter(j=>j.status==='Incomplete'||j.status==='Awaiting Photos');
+    html=(inc.length?`<div class="tcard"><table><thead><tr><th>WO #</th><th>Address</th><th>Type</th><th>Worker</th><th>Status</th><th>Before</th><th>After</th></tr></thead><tbody>`+
+      inc.map(j=>`<tr><td>${j.wo}</td><td>${j.addr}</td><td>${j.type}</td><td>${j.worker||'—'}</td><td>${tag(j.status)}</td><td>${j.before?'✅':'❌'}</td><td>${j.after?'✅':'❌'}</td></tr>`).join('')+`</tbody></table></div>`
+      :`<p style="color:var(--green);font-weight:700;font-size:14px">✅ No incomplete jobs!</p>`);
+  }
+  if(type==='wo'){
+    title='Work Orders — '+CLIENT;
+    const wo=d.workOrders;
+    html=(wo.length?`<div class="tcard"><table><thead><tr><th>WO #</th><th>Address</th><th>Worker</th><th>Type</th><th>Due Date</th><th>Status</th></tr></thead><tbody>`+
+      wo.map(w=>`<tr><td>${w.num}</td><td>${w.addr}</td><td>${w.worker}</td><td>${w.type}</td><td>${w.date}</td><td>${tag(w.status)}</td></tr>`).join('')+`</tbody></table></div>`
+      :`<div class="empty"><p>No work orders yet.</p></div>`);
+  }
+  if(type==='weekly'){
+    title='Weekly Progress Report — '+CLIENT;
+    const now=new Date();
+    const weekAgo=new Date(now-7*24*60*60*1000);
+    const weekStr=weekAgo.toLocaleDateString('en-AU')+' – '+now.toLocaleDateString('en-AU');
+    const preparedBy=window.getDisplayName?window.getDisplayName(window.currentUser?.email||''):'Abdullah';
+    // Section 1 data
+    const readyToClose=jobs.filter(j=>j.status==='Completed'&&(!j.workItems||j.workItems.every(wi=>wi.before==='Yes'&&wi.after==='Yes')));
+    let totalMissingPhotos=0;
+    jobs.forEach(j=>{if(j.workItems)j.workItems.forEach(wi=>{if(wi.before==='No'||wi.after==='No')totalMissingPhotos++;});});
+    const pendingVars=(d.variations||[]).filter(v=>v.status==='Pending Approval');
+    // Section 2 data
+    const inProgress=jobs.filter(j=>j.status==='In Progress'||j.status==='Awaiting Photos'||j.status==='Incomplete');
+    // Days open helper
+    const daysOpen=(dateStr)=>{if(!dateStr)return 0;const d=new Date(dateStr);return Math.floor((now-d)/(1000*60*60*24));};
+    const daysTag=(n)=>{if(n>60)return`<span style="color:var(--red);font-weight:700">${n}d</span>`;if(n>30)return`<span style="color:var(--amber);font-weight:700">${n}d</span>`;return`<span>${n}d</span>`;};
+    html=`
+    <div style="background:#fff;border-radius:13px;padding:24px;border:1px solid var(--border)">
+      <!-- HEADER -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--border)">
+        <div>
+          <div style="font-size:18px;font-weight:700;color:var(--blue-dark)">Dogar Trades — Weekly Progress Report</div>
+          <div style="font-size:13px;color:var(--mid);margin-top:4px">Week: ${weekStr}</div>
+          <div style="font-size:13px;color:var(--mid)">Prepared by: ${preparedBy} &nbsp;·&nbsp; Generated: ${now.toLocaleDateString('en-AU')}</div>
+        </div>
+        <span style="background:var(--blue-mid);color:#fff;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700">${CLIENT}</span>
+      </div>
+      <!-- SECTION 1: WORK COMPLETED -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:15px;font-weight:700;color:var(--blue-dark);margin-bottom:14px;display:flex;align-items:center;gap:8px"><span style="background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">1</span> Work Completed This Week</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+          <div style="background:#d4f0e7;border-radius:10px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:700;color:#1a7a55">${readyToClose.length}</div><div style="font-size:12px;color:#1a7a55;margin-top:3px">Jobs Ready to Close</div></div>
+          <div style="background:#fef3d0;border-radius:10px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:700;color:#9a6800">${totalMissingPhotos}</div><div style="font-size:12px;color:#9a6800;margin-top:3px">Photos Still Missing</div></div>
+          <div style="background:#fde0de;border-radius:10px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:700;color:#a02020">${pendingVars.length}</div><div style="font-size:12px;color:#a02020;margin-top:3px">Variations Pending</div></div>
+        </div>
+        ${jobs.length?`<table style="width:100%;border-collapse:collapse;font-size:12.5px">
+          <thead><tr style="background:#f7f4ef"><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">WO #</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Address</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Work Done</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Worker</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Evidence</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Status</th></tr></thead>
+          <tbody>${jobs.map(j=>{
+            const mis=(j.workItems||[]).filter(wi=>wi.before==='No'||wi.after==='No').length;
+            const evBadge=mis===0?'<span style="color:var(--green);font-weight:600">✅ Complete</span>':`<span style="background:#fde0de;color:#a02020;padding:2px 8px;border-radius:10px;font-size:11px">⚠️ ${mis} missing</span>`;
+            const stBadge=j.status==='Completed'&&mis===0?'<span style="background:#d4f0e7;color:#1a7a55;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Ready to close</span>':'<span style="background:#fef3d0;color:#9a6800;padding:2px 8px;border-radius:10px;font-size:11px">'+j.status+'</span>';
+            const workDone=(j.workItems||[]).map(wi=>wi.desc).filter(Boolean).join(', ')||'—';
+            return`<tr style="border-bottom:1px solid #f0ebe1"><td style="padding:7px 10px"><strong>${j.wo}</strong></td><td style="padding:7px 10px">${j.addr}</td><td style="padding:7px 10px;font-size:12px">${workDone}</td><td style="padding:7px 10px">${j.worker||'—'}</td><td style="padding:7px 10px">${evBadge}</td><td style="padding:7px 10px">${stBadge}</td></tr>`;
+          }).join('')}</tbody>
+        </table>`:'<p style="color:var(--light);font-size:13px">No jobs on record.</p>'}
+      </div>
+      <!-- SECTION 2: IN PROGRESS -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:15px;font-weight:700;color:var(--blue-dark);margin-bottom:14px;display:flex;align-items:center;gap:8px"><span style="background:var(--amber);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">2</span> Still In Progress</div>
+        ${inProgress.length?`<table style="width:100%;border-collapse:collapse;font-size:12.5px">
+          <thead><tr style="background:#f7f4ef"><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">WO #</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Address</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Outstanding Items</th><th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)">Worker</th><th style="text-align:center;padding:8px 10px;border-bottom:1px solid var(--border)">Days Open</th></tr></thead>
+          <tbody>${inProgress.map(j=>{
+            const missing=(j.workItems||[]).filter(wi=>wi.status!=='Done').map(wi=>wi.desc).filter(Boolean).join(', ')||j.status;
+            const days=daysOpen(j.date);
+            return`<tr style="border-bottom:1px solid #f0ebe1"><td style="padding:7px 10px"><strong>${j.wo}</strong></td><td style="padding:7px 10px">${j.addr}</td><td style="padding:7px 10px;font-size:12px">${missing}</td><td style="padding:7px 10px">${j.worker||'—'}</td><td style="padding:7px 10px;text-align:center">${daysTag(days)}</td></tr>`;
+          }).join('')}</tbody>
+        </table>`:'<p style="color:var(--green);font-size:13px;font-weight:600">✅ No jobs currently in progress.</p>'}
+      </div>
+      <!-- SECTION 3: ACTION ITEMS - MANUAL -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:15px;font-weight:700;color:var(--blue-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px"><span style="background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">3</span> What Needs Your Attention This Week</div>
+        <p style="font-size:12px;color:var(--light);margin-bottom:12px;font-style:italic">Write up to 5 action items below before sending. Reference specific WO numbers.</p>
+        <div style="display:flex;flex-direction:column;gap:8px" id="action-items-list">
+          ${[1,2,3,4,5].map(n=>`<div style="display:flex;align-items:flex-start;gap:10px"><span style="background:var(--blue-mid);color:#fff;border-radius:50%;width:22px;height:22px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:8px">${n}</span><input type="text" class="fin" id="action-${n}" placeholder="Action item ${n} — e.g. Follow up WO-1042 for missing after photo..." style="flex:1"></div>`).join('')}
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <div style="padding-top:14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--light);display:flex;justify-content:space-between">
+        <span>Generated from Dogar Trades Portal &nbsp;·&nbsp; Data current as of ${now.toLocaleDateString('en-AU')}</span>
+        <span>Next report due: ${new Date(now.getTime()+7*24*60*60*1000).toLocaleDateString('en-AU')}</span>
+      </div>
+      <!-- SEND BUTTONS -->
+      <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn-p" onclick="copyWeeklyReport()">📋 Copy to Clipboard</button>
+        <button class="btn-p" style="background:var(--green)" onclick="sendWeeklyEmail()">📧 Send via Email</button>
+      </div>
+    </div>`;
+  }
+  document.getElementById('rpt-title').textContent=title;
+  document.getElementById('rpt-body').innerHTML=html;
+  document.getElementById('rpt-result').style.display='block';
+  setTimeout(()=>document.getElementById('rpt-result').scrollIntoView({behavior:'smooth'}),50);
+}
+
+// ===== NOTIFICATIONS =====
+function renderNotifs(){
+  const unread=notifs.filter(n=>!n.read).length;
+  const cnt=document.getElementById('notif-cnt');
+  cnt.textContent=unread;cnt.style.display=unread?'flex':'none';
+  document.getElementById('notif-list').innerHTML=notifs.map((n,i)=>`
+    <div class="notif-item${n.read?'':' unread'}" onclick="readNotif(${i})">
+      <div style="display:flex;align-items:flex-start;gap:6px">
+        ${!n.read?'<span class="notif-dot" style="margin-top:4px;flex-shrink:0"></span>':'<span style="width:14px;flex-shrink:0"></span>'}
+        <div><div class="notif-txt">${n.txt}</div><div class="notif-time">${n.time}</div></div>
+      </div>
+    </div>`).join('');
+}
+function readNotif(i){notifs[i].read=true;renderNotifs()}
+function markAllRead(){notifs.forEach(n=>n.read=true);renderNotifs();toast('All marked as read','s')}
+function toggleNotif(){document.getElementById('notif-panel').classList.toggle('open')}
+function closeNotifPanel(){document.getElementById('notif-panel').classList.remove('open')}
+document.addEventListener('click',e=>{
+  const panel=document.getElementById('notif-panel');
+  if(panel.classList.contains('open')&&!panel.contains(e.target)&&!e.target.closest('.icon-btn'))closeNotifPanel();
+});
+
+// ===== PASSWORD =====
+function changePwd(){
+  toast('To change your password, go to Firebase Console → Authentication → Users','s');
+}
+
+function saveNameMap(){
+  const e1=document.getElementById('nm-email-1')?.value?.trim();
+  const n1=document.getElementById('nm-name-1')?.value?.trim();
+  const e2=document.getElementById('nm-email-2')?.value?.trim();
+  const n2=document.getElementById('nm-name-2')?.value?.trim();
+  const map={};
+  if(e1&&n1)map[e1]=n1;
+  if(e2&&n2)map[e2]=n2;
+  window.userNameMap=map;
+  // Save to Firebase so it persists
+  window.fbSet('nameMap',map).then(()=>toast('Display names saved!','s')).catch(()=>toast('Save failed','e'));
+}
+
+function loadNameMap(){
+  window.fbGet('nameMap').then(val=>{
+    if(val){
+      window.userNameMap=val;
+      const entries=Object.entries(val);
+      if(entries[0]){document.getElementById('nm-email-1').value=entries[0][0];document.getElementById('nm-name-1').value=entries[0][1];}
+      if(entries[1]){document.getElementById('nm-email-2').value=entries[1][0];document.getElementById('nm-name-2').value=entries[1][1];}
+    }
+  }).catch(()=>{});
+}
+
+// ===== MODAL HELPERS =====
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM(m.id)}));
+
+// ===== TOAST =====
+function toast(msg,type=''){
+  const t=document.getElementById('toast-el');
+  t.textContent=(type==='s'?'✅ ':type==='e'?'❌ ':'')+msg;
+  t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.className='toast',3200);
+}
+
+// ===== UTILS =====
+function clearFields(ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value=''})}
+
+// ===== WORKER VIEW =====
+function renderWorkerView(){
+  const workerName=window.workerName||'Worker';
+  const client=window.workerClient||'RTC';
+  const nameEl=document.getElementById('worker-name-display');
+  const subEl=document.getElementById('worker-subtitle');
+  if(nameEl)nameEl.textContent=workerName;
+  if(subEl)subEl.textContent=client+' — Worker Portal';
+
+  const tb=document.getElementById('worker-missing-tb');
+  if(!tb)return;
+  const jobs=DB[client].jobs||[];
+  const now=Date.now();
+
+  // Find all work items assigned to this worker with missing photos
+  let rows=[];
+  jobs.forEach(j=>{
+    if(!j.workItems||!j.workItems.length)return;
+    // Match by worker name (check workItems worker field or job worker field)
+    j.workItems.forEach(wi=>{
+      const wiWorker=(wi.worker||'').toLowerCase().trim();
+      const jobWorker=(j.worker||'').toLowerCase().trim();
+      const myName=workerName.toLowerCase().trim();
+      if((wiWorker===myName||jobWorker===myName)&&(wi.before==='No'||wi.after==='No')){
+        const days=j.date?Math.floor((now-new Date(j.date))/(1000*60*60*24)):0;
+        let missing='';
+        if(wi.before==='No'&&wi.after==='No')missing='Before & After';
+        else if(wi.before==='No')missing='Before Photo';
+        else missing='After Photo';
+        rows.push({wo:j.wo,addr:j.addr,desc:wi.desc||'—',date:wi.date||j.date||'—',missing,days});
+      }
+    });
+  });
+
+  if(!rows.length){
+    tb.innerHTML='<tr><td colspan="6"><div style="text-align:center;padding:50px 20px;color:var(--green)"><p style="font-size:15px;font-weight:600">✅ No outstanding photo submissions!</p><p style="font-size:13px;margin-top:8px;color:var(--light)">All your jobs have their photos.</p></div></td></tr>';
+    return;
+  }
+
+  tb.innerHTML=rows.map(r=>{
+    let daysHtml='';
+    if(r.days>60)daysHtml=`<span style="color:var(--red);font-weight:700">${r.days}d</span>`;
+    else if(r.days>30)daysHtml=`<span style="color:var(--amber);font-weight:700">${r.days}d</span>`;
+    else daysHtml=`<span style="color:var(--mid)">${r.days}d</span>`;
+    return`<tr style="border-bottom:1px solid #f0ebe1">
+      <td style="padding:12px 14px"><strong>${r.wo}</strong></td>
+      <td style="padding:12px 14px;font-size:12.5px">${r.addr}</td>
+      <td style="padding:12px 14px;font-size:13px">${r.desc}</td>
+      <td style="padding:12px 14px;color:var(--light);font-size:12px">${r.date}</td>
+      <td style="padding:12px 14px"><span style="background:#fde0de;color:#a02020;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:600">❌ ${r.missing}</span></td>
+      <td style="padding:12px 14px;text-align:center">${daysHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== MANAGE WORKERS =====
+function loadWorkersList(){
+  window.fbGet('workers').then(val=>{
+    const el=document.getElementById('workers-list');
+    if(!el)return;
+    if(!val||!Object.keys(val).length){
+      el.innerHTML='<p style="color:var(--light);font-size:13px">No workers added yet.</p>';
+      return;
+    }
+    el.innerHTML=Object.entries(val).map(([uid,w])=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#f7f4ef;border-radius:9px;padding:11px 14px;border:1px solid var(--border)">
+        <div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--text)">${w.name||'Unknown'}</div>
+          <div style="font-size:12px;color:var(--light);margin-top:2px">${w.email||'—'} &nbsp;·&nbsp; ${w.client||'RTC'}</div>
+        </div>
+        <button onclick="removeWorker('${uid}')" style="background:#fde0de;border:none;border-radius:6px;padding:5px 12px;font-size:12px;color:#a02020;cursor:pointer;font-family:'DM Sans',sans-serif">Remove</button>
+      </div>`).join('');
+  }).catch(()=>{
+    const el=document.getElementById('workers-list');
+    if(el)el.innerHTML='<p style="color:var(--light);font-size:13px">No workers added yet.</p>';
+  });
+}
+
+function addWorker(){
+  const name=document.getElementById('new-worker-name')?.value?.trim();
+  const email=document.getElementById('new-worker-email')?.value?.trim();
+  const pass=document.getElementById('new-worker-pass')?.value?.trim();
+  const client=document.getElementById('new-worker-client')?.value||'RTC';
+  if(!name||!email||!pass){toast('Name, email and password are all required','e');return;}
+  if(pass.length<6){toast('Password must be at least 6 characters','e');return;}
+  // Create Firebase Auth account for worker
+  window.fbCreateWorker(email,pass).then(uid=>{
+    // Save worker record in database
+    return window.fbSet('workers/'+uid,{name,email,client,role:'worker'});
+  }).then(()=>{
+    toast('Worker account created! ✅','s');
+    clearFields(['new-worker-name','new-worker-email','new-worker-pass']);
+    loadWorkersList();
+  }).catch(err=>{
+    toast('Failed: '+(err.message||'Check Firebase settings'),'e');
+  });
+}
+
+function removeWorker(uid){
+  if(!confirm('Remove this worker account? They will no longer be able to log in.'))return;
+  window.fbRemove('workers/'+uid).then(()=>{
+    toast('Worker removed','s');
+    loadWorkersList();
+  }).catch(()=>toast('Remove failed','e'));
+}
+
+// ===== WORK ITEM STATUS TAG =====
+function wiTag(s){
+  const m={'Done':'tg','Photos Missing':'tr','Pending':'ta'};
+  return`<span class="tag ${m[s]||'ty'}"><span class="dot"></span>${s||'Pending'}</span>`;
+}
+
+// ===== WORK ITEMS MANAGEMENT =====
+window._editingWorkItems = [];
+
+function renderWorkItemsList(){
+  const el=document.getElementById('j-workitems-list');
+  if(!el)return;
+  const items=window._editingWorkItems||[];
+  if(!items.length){
+    el.innerHTML='<p style="color:var(--light);font-size:12px;padding:4px 0">No work items yet. Add one below.</p>';
+    return;
+  }
+  el.innerHTML=items.map((wi,i)=>`
+    <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:11px 13px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:var(--text)">${wi.desc||'—'}</div>
+          <div style="font-size:12px;color:var(--mid);margin-top:3px">
+            👷 ${wi.worker||'—'} &nbsp;·&nbsp; 📅 ${wi.date||'—'} &nbsp;·&nbsp;
+            Before: ${wi.before==='Yes'?'✅':'❌'} &nbsp;·&nbsp;
+            After: ${wi.after==='Yes'?'✅':'❌'} &nbsp;·&nbsp;
+            ${wiTag(wi.status)}
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <button onclick="editWorkItem(${i})" style="background:#ddeeff;border:none;border-radius:5px;padding:3px 8px;font-size:11px;color:#1a55a0;cursor:pointer">✏️</button>
+          <button onclick="deleteWorkItem(${i})" style="background:#fde0de;border:none;border-radius:5px;padding:3px 8px;font-size:11px;color:#a02020;cursor:pointer">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function addWorkItem(){
+  const desc=document.getElementById('wi-desc')?.value?.trim();
+  if(!desc){toast('Work description is required','e');return;}
+  const wi={
+    desc,
+    date:document.getElementById('wi-date')?.value||new Date().toISOString().split('T')[0],
+    worker:document.getElementById('wi-worker')?.value?.trim()||'',
+    before:document.getElementById('wi-before')?.value||'No',
+    after:document.getElementById('wi-after')?.value||'No',
+    status:document.getElementById('wi-status')?.value||'Pending',
+    addedBy:getSenderName(),
+    addedAt:new Date().toLocaleString('en-AU')
+  };
+  window._editingWorkItems.push(wi);
+  // Clear inputs
+  document.getElementById('wi-desc').value='';
+  document.getElementById('wi-worker').value='';
+  document.getElementById('wi-before').value='No';
+  document.getElementById('wi-after').value='No';
+  document.getElementById('wi-status').value='Pending';
+  renderWorkItemsList();
+  toast('Work item added','s');
+}
+
+function editWorkItem(i){
+  const wi=window._editingWorkItems[i];
+  if(!wi)return;
+  const newDesc=prompt('Edit description:',wi.desc);
+  if(newDesc===null)return;
+  const newWorker=prompt('Worker name:',wi.worker||'');
+  if(newWorker===null)return;
+  const newStatus=prompt('Status (Done / Photos Missing / Pending):',wi.status||'Pending');
+  if(newStatus===null)return;
+  const validStatuses=['Done','Photos Missing','Pending'];
+  window._editingWorkItems[i]={
+    ...wi,
+    desc:newDesc.trim(),
+    worker:newWorker.trim(),
+    status:validStatuses.includes(newStatus)?newStatus:'Pending',
+    editedBy:getSenderName(),
+    editedAt:new Date().toLocaleString('en-AU')
+  };
+  renderWorkItemsList();
+}
+
+function deleteWorkItem(i){
+  if(!confirm('Delete this work item?'))return;
+  window._editingWorkItems.splice(i,1);
+  renderWorkItemsList();
+}
+
+// ===== MISSING PHOTOS LIVE VIEW =====
+function renderMissingPhotos(){
+  const tb=document.getElementById('missing-tb');
+  if(!tb)return;
+  const jobs=DB[window.CLIENT].jobs;
+  // Group missing items by job
+  let jobGroups=[];
+  jobs.forEach(j=>{
+    if(!j.workItems||!j.workItems.length)return;
+    const missingItems=j.workItems.filter(wi=>wi.before==='No'||wi.after==='No');
+    if(!missingItems.length)return;
+    jobGroups.push({
+      wo:j.wo, addr:j.addr, territory:j.territory||'—',
+      missingItems, jobKey:j._key
+    });
+  });
+  // Update badge — total count of missing work items
+  let totalCount=0;
+  jobGroups.forEach(g=>totalCount+=g.missingItems.length);
+  const badge=document.getElementById('missing-badge');
+  if(badge){badge.textContent=totalCount;badge.style.display=totalCount?'inline':'none';}
+  if(!jobGroups.length){
+    tb.innerHTML='<tr><td colspan="5"><div class="empty" style="color:var(--green)"><p>✅ No missing photos right now! All work items have their photos.</p></div></td></tr>';
+    return;
+  }
+  const nowMs=Date.now();
+  const daysOpenStr=(dateStr)=>{
+    if(!dateStr)return'<span style="color:var(--light)">—</span>';
+    const d=new Date(dateStr);
+    const days=Math.floor((nowMs-d)/(1000*60*60*24));
+    if(days>60)return`<span style="color:var(--red);font-weight:700">${days}d</span>`;
+    if(days>30)return`<span style="color:var(--amber);font-weight:700">${days}d</span>`;
+    return`<span style="color:var(--mid)">${days}d</span>`;
+  };
+  const jobs2=DB[window.CLIENT].jobs;
+  tb.innerHTML=jobGroups.map(g=>{
+    const jobRecord=jobs2.find(j=>j.wo===g.wo)||{};
+    return`<tr style="cursor:pointer" onclick="openMissingPopup('${g.wo}')">
+      <td><strong>${g.wo}</strong></td>
+      <td style="font-size:12.5px">${g.addr}</td>
+      <td style="font-size:12px;color:var(--mid)">${g.territory}</td>
+      <td><span style="background:#fde0de;color:#a02020;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600">⚠️ ${g.missingItems.length} item${g.missingItems.length>1?'s':''} missing</span></td>
+      <td style="text-align:center">${daysOpenStr(jobRecord.date)}</td>
+      <td><button class="ab abe" onclick="event.stopPropagation();goToJob('${g.wo}')">View Job</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openMissingPopup(wo){
+  const jobs=DB[window.CLIENT].jobs;
+  const j=jobs.find(x=>x.wo===wo);
+  if(!j)return;
+  const missingItems=(j.workItems||[]).filter(wi=>wi.before==='No'||wi.after==='No');
+  const body=document.getElementById('missing-popup-body');
+  const title=document.getElementById('missing-popup-title');
+  title.textContent='Missing Photos — '+wo+' · '+j.addr;
+  body.innerHTML=`
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f7f4ef">
+          <th style="text-align:left;padding:9px 12px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Description</th>
+          <th style="text-align:left;padding:9px 12px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Worker</th>
+          <th style="text-align:left;padding:9px 12px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Date</th>
+          <th style="text-align:center;padding:9px 12px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Before</th>
+          <th style="text-align:center;padding:9px 12px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">After</th>
+          <th style="text-align:left;padding:9px 12px;color:var(--mid);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--border)">Status</th>
+        </tr></thead>
+        <tbody>
+          ${missingItems.map(wi=>`<tr style="border-bottom:1px solid #f0ebe1">
+            <td style="padding:9px 12px;font-weight:500">${wi.desc||'—'}</td>
+            <td style="padding:9px 12px;color:var(--mid)">${wi.worker||'—'}</td>
+            <td style="padding:9px 12px;color:var(--light);font-size:12px">${wi.date||'—'}</td>
+            <td style="padding:9px 12px;text-align:center">${wi.before==='Yes'?'✅':'<span style="color:var(--red);font-weight:700">❌ Missing</span>'}</td>
+            <td style="padding:9px 12px;text-align:center">${wi.after==='Yes'?'✅':'<span style="color:var(--red);font-weight:700">❌ Missing</span>'}</td>
+            <td style="padding:9px 12px">${wiTag(wi.status)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  openM('m-missing-popup');
+}
+
+function updateMissingBadge(){
+  const jobs=DB[window.CLIENT].jobs;
+  let count=0;
+  jobs.forEach(j=>{
+    if(j.workItems)j.workItems.forEach(wi=>{if(wi.before==='No'||wi.after==='No')count++;});
+  });
+  const badge=document.getElementById('missing-badge');
+  if(badge){badge.textContent=count;badge.style.display=count?'inline':'none';}
+}
+
+function goToJob(wo){
+  const jobs=DB[window.CLIENT].jobs;
+  const idx=jobs.findIndex(j=>j.wo===wo);
+  if(idx>=0){
+    nav('jobs',document.querySelectorAll('.ni')[1]);
+    setTimeout(()=>{
+      const search=document.getElementById('jobs-search');
+      if(search){search.value=wo;renderJobs();}
+    },150);
+  }
+}
+
+// ===== TIMESTAMPED JOB NOTES =====
+window._editingJobNotes = [];
+
+function renderJobNotesList(){
+  const el=document.getElementById('j-notes-list');
+  if(!el)return;
+  const notes=window._editingJobNotes||[];
+  if(!notes.length){el.innerHTML='<p style="color:var(--light);font-size:12px">No notes yet.</p>';return;}
+  el.innerHTML=notes.map((n,i)=>`
+    <div style="background:#f7f4ef;border-radius:8px;padding:10px 12px;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="font-size:13px;color:var(--text);flex:1;line-height:1.5">${n.txt}</div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <button onclick="editJobNote(${i})" style="background:#ddeeff;border:none;border-radius:5px;padding:3px 8px;font-size:11px;color:#1a55a0;cursor:pointer">✏️</button>
+          <button onclick="deleteJobNote(${i})" style="background:#fde0de;border:none;border-radius:5px;padding:3px 8px;font-size:11px;color:#a02020;cursor:pointer">🗑</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--light);margin-top:4px">📝 ${n.by||'Unknown'} &nbsp;·&nbsp; ${n.time||''}</div>
+    </div>`).join('');
+}
+
+function sendNoteEmail(senderName, noteText, subject){
+  try{
+    const cfg=JSON.parse(localStorage.getItem('ejs_config')||'{}');
+    if(!cfg.service||!cfg.template||!cfg.pubkey)return;
+    const senderEmail=window.currentUser?window.currentUser.email:'';
+    // If sender is Abdullah, send to Manan. If sender is Manan, send to Abdullah.
+    const toEmail = senderEmail==='abdulphilic@gmail.com' ? 'manan.dogar@yahoo.com' : 'abdulphilic@gmail.com';
+    emailjs.init(cfg.pubkey);
+    emailjs.send(cfg.service, cfg.template, {
+      to_email: toEmail,
+      subject: subject,
+      message: 'Note added by: '+senderName+'\n\n"'+noteText+'"\n\nTime: '+new Date().toLocaleString('en-AU')+'\nClient: '+window.CLIENT
+    });
+  }catch(e){}
+}
+
+function addJobNote(){
+  const inp=document.getElementById('j-note-input');
+  const txt=inp?.value?.trim();
+  if(!txt){toast('Please write a note first','e');return;}
+  const now=new Date();
+  const note={
+    txt,
+    by:getSenderName(),
+    email:window.currentUser?window.currentUser.email:'',
+    time:now.toLocaleString('en-AU'),
+    ts:now.getTime()
+  };
+  window._editingJobNotes.push(note);
+  inp.value='';
+  renderJobNotesList();
+  // Email trigger
+  const wo=document.getElementById('j-wo')?.value||'Unknown WO';
+  const addr=document.getElementById('j-addr')?.value||'';
+  sendNoteEmail(note.by, note.txt, 'Dogar Trades — New Note on '+wo+(addr?' ('+addr+')':''));
+}
+
+function editJobNote(i){
+  const note=window._editingJobNotes[i];
+  if(!note)return;
+  const newTxt=prompt('Edit note:',note.txt);
+  if(newTxt===null)return;
+  const now=new Date();
+  window._editingJobNotes[i]={
+    ...note,
+    txt:newTxt.trim(),
+    editedBy:getSenderName(),
+    editedAt:now.toLocaleString('en-AU'),
+    time:note.time+' (edited '+now.toLocaleString('en-AU')+')'
+  };
+  renderJobNotesList();
+}
+
+function deleteJobNote(i){
+  if(!confirm('Delete this note?'))return;
+  window._editingJobNotes.splice(i,1);
+  renderJobNotesList();
+}
+
+// ===== WEEKLY REPORT HELPERS =====
+function copyWeeklyReport(){
+  const actions=[];
+  for(let i=1;i<=5;i++){const v=document.getElementById('action-'+i)?.value?.trim();if(v)actions.push(i+'. '+v);}
+  const rptEl=document.getElementById('rpt-body');
+  const actionText=actions.length?('\n\nACTION ITEMS:\n'+actions.join('\n')):'';
+  const txt=(rptEl?rptEl.innerText:'')+actionText;
+  navigator.clipboard.writeText(txt).then(()=>toast('Report copied!','s')).catch(()=>toast('Copy failed - try selecting manually','e'));
+}
+
+function sendWeeklyEmail(){
+  try{
+    const cfg=JSON.parse(localStorage.getItem('ejs_config')||'{}');
+    if(!cfg.service||!cfg.template||!cfg.pubkey||!cfg.to){toast('Set up EmailJS in Settings first','e');return;}
+    const actions=[];
+    for(let i=1;i<=5;i++){const v=document.getElementById('action-'+i)?.value?.trim();if(v)actions.push(i+'. '+v);}
+    const rptEl=document.getElementById('rpt-body');
+    const actionText=actions.length?('\n\nACTION ITEMS:\n'+actions.join('\n')):'';
+    const txt=(rptEl?rptEl.innerText:'')+actionText;
+    emailjs.init(cfg.pubkey);
+    emailjs.send(cfg.service,cfg.template,{
+      to_email:cfg.to,
+      subject:'Dogar Trades Weekly Report ('+window.CLIENT+')',
+      message:txt
+    }).then(()=>toast('Weekly report sent!','s')).catch(()=>toast('Email failed','e'));
+  }catch(e){toast('Set up EmailJS in Settings first','e');}
+}
+
+// ===== EXPORT ALL DATA =====
+function exportAllData(){
+  if(typeof XLSX==='undefined'){toast('Export library not loaded yet, try again','e');return;}
+  const wb=XLSX.utils.book_new();
+  const d=DB[window.CLIENT];
+
+  // Jobs sheet
+  const jobRows=d.jobs.map(j=>({
+    'WO #':j.wo,'Address':j.addr,'Territory':j.territory||'','Type':j.type||'',
+    'Worker':j.worker||'','Status':j.status,'Date':j.date,
+    'Before Photo':j.before?'YES':'NO','After Photo':j.after?'YES':'NO',
+    'Work Items Count':j.workItems?j.workItems.length:0,
+    'Drive Link':j.drive||'','Code':j.code||'',
+    'Notes':(Array.isArray(j.notes)?j.notes.map(n=>n.time+': '+n.txt).join(' | '):j.notes||'')
+  }));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(jobRows.length?jobRows:[{info:'No jobs yet'}]),'Jobs');
+  // Work Items sheet
+  const wiRows=[];
+  d.jobs.forEach(j=>{if(j.workItems&&j.workItems.length){j.workItems.forEach(wi=>{wiRows.push({'WO #':j.wo,'Address':j.addr,'Territory':j.territory||'','Description':wi.desc,'Worker':wi.worker||'','Date':wi.date,'Before Photo':wi.before,'After Photo':wi.after,'Status':wi.status,'Added By':wi.addedBy||''});});}}); 
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(wiRows.length?wiRows:[{info:'No work items yet'}]),'Work Items');
+
+  // Photos sheet
+  const photoRows=d.photos.map(p=>({'WO #':p.wo,'Address':p.addr,'Type':p.type,'Date':p.date,'Before':p.before?'YES':'NO','After':p.after?'YES':'NO','Drive':p.drive||'','Notes':p.notes||''}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(photoRows.length?photoRows:[{info:'No photos yet'}]),'Daily Photos');
+
+  // Variations sheet
+  const varRows=d.variations.map(v=>({'WO #':v.wo,'Address':v.addr,'Description':v.desc,'Amount':v.amt,'Status':v.status,'Date':v.date}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(varRows.length?varRows:[{info:'No variations yet'}]),'Variations');
+
+  // Claims sheet
+  const claimRows=d.claims.map(c=>({'Claim #':c.num,'WO #':c.wo,'Address':c.addr,'Amount':c.amt,'Status':c.status,'Date':c.date,'Notes':c.notes||''}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(claimRows.length?claimRows:[{info:'No claims yet'}]),'Progress Claims');
+
+  // Work Orders sheet
+  const woRows=d.workOrders.map(w=>({'WO #':w.num,'Address':w.addr,'Worker':w.worker,'Type':w.type,'Due Date':w.date,'Status':w.status,'Notes':w.notes||''}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(woRows.length?woRows:[{info:'No work orders yet'}]),'Work Orders');
+
+  // Notes sheet
+  window.fbGet('notes/'+window.CLIENT).then(val=>{
+    const noteRows=val?Object.values(val).map(n=>({'Note':n.txt,'By':n.by||'','Time':n.time||'','Client':n.client||window.CLIENT})):[{info:'No notes yet'}];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(noteRows),'Quick Notes');
+    const now=new Date();
+    const fname='DogarTrades_'+window.CLIENT+'_'+now.toLocaleDateString('en-AU').replace(/\//g,'-')+'.xlsx';
+    XLSX.writeFile(wb,fname);
+    toast('Export downloaded! ✅','s');
+  }).catch(()=>{
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{info:'Notes unavailable'}]),'Quick Notes');
+    const fname='DogarTrades_'+window.CLIENT+'_Export.xlsx';
+    XLSX.writeFile(wb,fname);
+    toast('Export downloaded! ✅','s');
+  });
+}
+
+// ===== EXCEL IMPORT =====
+function importExcel(input){
+  const file = input.files[0];
+  if(!file){return;}
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {defval:'', raw:false});
+      if(!rows.length){toast('No data found in Excel file','e');return;}
+
+      // Show detected columns for debugging
+      const detectedCols = Object.keys(rows[0]);
+      console.log('Excel columns detected:', detectedCols);
+      console.log('First row sample:', rows[0]);
+
+      let count = 0;
+      const today = new Date().toISOString().split('T')[0];
+
+      rows.forEach(row => {
+        // Get all keys lowercased for flexible matching
+        const rowLower = {};
+        Object.keys(row).forEach(k => { rowLower[k.toLowerCase().trim()] = row[k]; });
+
+        // Try exact match first, then lowercase match
+        const getVal = (...keys) => {
+          for(const k of keys){
+            if(row[k] !== undefined && String(row[k]).trim()) return String(row[k]).trim();
+            if(rowLower[k.toLowerCase()] !== undefined && String(rowLower[k.toLowerCase()]).trim()) return String(rowLower[k.toLowerCase()]).trim();
+          }
+          return '';
+        };
+
+        const wo = getVal('ID','WO #','WO#','Work Order','WorkOrder','wo','id','No','NUMBER','Ref','Reference','Job No','Job Number');
+        const addr = getVal('Address','address','Property Address','Site Address','Location','LOCATION','Site','site');
+        const status = getVal('Status','status','STATE','State') || 'In Progress';
+        const territory = getVal('Territory','territory','Area','area','Region','region','Zone','zone','TERRITORY');
+        const type = getVal('Work Type','Type','type','Category','category','Service','SERVICE');
+        const worker = getVal('Worker','worker','Assigned To','AssignedTo','Technician','Staff','WORKER');
+        const code = getVal('Code','code','Work Code','WorkCode','Job Code');
+        const notes = getVal('Notes','notes','Comment','Comments','Remarks','NOTES');
+
+        if(!wo){
+          console.log('Skipping row - no WO found:', row);
+          return;
+        }
+
+        const obj = {
+          wo, addr, status, territory, type, code, worker, notes,
+          date: today, drive:'', before:false, after:false
+        };
+        window.fbPush(window.CLIENT+'/jobs', obj);
+        count++;
+      });
+
+      if(count === 0){
+        // Show what columns were found to help user fix their file
+        const cols = Object.keys(rows[0]).join(', ');
+        alert('0 jobs imported.\n\nColumns found in your file:\n' + cols + '\n\nMake sure one column is named: ID, WO#, Work Order, or similar for the job number.');
+      } else {
+        toast('Imported '+count+' jobs successfully! ✅','s');
+      }
+      input.value = '';
+    } catch(err){
+      console.error(err);
+      alert('Error reading file: ' + err.message + '\n\nMake sure it is a valid .xlsx or .csv file.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ===== EMAIL REMINDERS (EmailJS) =====
+function saveEJSConfig(){
+  const cfg = {
+    service: document.getElementById('s-ejs-service')?.value||'',
+    template: document.getElementById('s-ejs-template')?.value||'',
+    pubkey: document.getElementById('s-ejs-pubkey')?.value||'',
+    to: document.getElementById('s-ejs-to')?.value||''
+  };
+  localStorage.setItem('ejs_config', JSON.stringify(cfg));
+}
+
+function loadEJSConfig(){
+  try {
+    const cfg = JSON.parse(localStorage.getItem('ejs_config')||'{}');
+    if(cfg.service) document.getElementById('s-ejs-service').value = cfg.service;
+    if(cfg.template) document.getElementById('s-ejs-template').value = cfg.template;
+    if(cfg.pubkey) document.getElementById('s-ejs-pubkey').value = cfg.pubkey;
+    if(cfg.to) document.getElementById('s-ejs-to').value = cfg.to;
+    // Pre-fill reminder modal
+    if(cfg.service) document.getElementById('ejs-service').value = cfg.service;
+    if(cfg.template) document.getElementById('ejs-template').value = cfg.template;
+    if(cfg.pubkey) document.getElementById('ejs-pubkey').value = cfg.pubkey;
+    if(cfg.to) document.getElementById('ejs-to').value = cfg.to;
+  } catch(e){}
+}
+
+function sendReminderEmail(){
+  const serviceId = document.getElementById('ejs-service').value.trim();
+  const templateId = document.getElementById('ejs-template').value.trim();
+  const pubKey = document.getElementById('ejs-pubkey').value.trim();
+  const toEmail = document.getElementById('ejs-to').value.trim();
+  if(!serviceId||!templateId||!pubKey||!toEmail){
+    toast('Please fill in all EmailJS fields','e'); return;
+  }
+  // Build the list of awaiting jobs
+  const jobs = DB[window.CLIENT].jobs;
+  const awaiting = jobs.filter(j=>j.status==='Awaiting Photos'||j.status==='Incomplete');
+  if(!awaiting.length){
+    toast('No awaiting jobs right now! ✅','s');
+    closeM('m-reminder'); return;
+  }
+  const jobLines = awaiting.map((j,i)=>
+    (i+1)+'. WO: '+j.wo+' | '+j.addr+(j.territory?' | '+j.territory:'')+(j.worker?' | Worker: '+j.worker:'')+' | Status: '+j.status
+  ).join('\n');
+  const now = new Date().toLocaleString('en-AU');
+  const message =
+    'DOGAR TRADES — Job Reminder\n'+
+    'Client: '+window.CLIENT+'\n'+
+    'Generated: '+now+'\n\n'+
+    'Jobs Requiring Attention ('+awaiting.length+'):\n'+
+    '─────────────────────────\n'+
+    jobLines+'\n\n'+
+    'Please follow up on these jobs.\n'+
+    '— Dogar Trades Portal';
+  emailjs.init(pubKey);
+  emailjs.send(serviceId, templateId, {
+    to_email: toEmail,
+    subject: 'Dogar Trades — '+awaiting.length+' Job(s) Awaiting Attention ('+window.CLIENT+')',
+    message: message
+  }).then(()=>{
+    toast('Reminder email sent successfully! ✅','s');
+    closeM('m-reminder');
+  }).catch(err=>{
+    console.error(err);
+    toast('Failed to send email. Check your EmailJS credentials.','e');
+  });
+}
+
+// ===== NOTES =====
+let noteTimer = null;
+function autoSaveNote(){
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(()=>{const el=document.getElementById('note-saved');if(el)el.textContent='Draft ready — click Save to store';},800);
+}
+function saveNote(){
+  const txt=document.getElementById('quick-note')?.value?.trim();
+  if(!txt){toast('Note is empty','e');return;}
+  const senderName=getSenderName();
+  const now=new Date();
+  const note={txt,by:senderName,email:window.currentUser?window.currentUser.email:'',time:now.toLocaleString('en-AU'),client:window.CLIENT};
+  window.fbPush('notes/'+window.CLIENT,note)
+    .then(()=>{
+      document.getElementById('quick-note').value='';
+      const el=document.getElementById('note-saved');if(el)el.textContent='';
+      toast('Note saved!','s');
+      // Email trigger
+      sendNoteEmail(senderName, txt, 'Dogar Trades — New Quick Note ('+window.CLIENT+')');
+    })
+    .catch(()=>toast('Failed to save note','e'));
+}
+function renderNotes(val){
+  const el=document.getElementById('notes-list');
+  if(!el)return;
+  if(!val){el.innerHTML='<p style="color:var(--light);font-size:12px;padding:4px 0">No notes yet.</p>';return;}
+  const notes=Object.entries(val).map(([k,v])=>({...v,_key:k})).reverse();
+  el.innerHTML=notes.map(n=>`
+    <div style="background:#f7f4ef;border-radius:9px;padding:11px 13px;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="font-size:13px;color:var(--text);flex:1;line-height:1.5">${n.txt}</div>
+        <button onclick="deleteNote('${n._key}')" style="background:#fde0de;border:none;border-radius:5px;padding:3px 7px;font-size:11px;color:#a02020;cursor:pointer;flex-shrink:0">X</button>
+      </div>
+      <div style="font-size:11px;color:var(--light);margin-top:5px">By <strong>${n.by||'Unknown'}</strong> - ${n.time}</div>
+    </div>`).join('');
+}
+function deleteNote(key){
+  if(!confirm('Delete this note?'))return;
+  window.fbRemove('notes/'+window.CLIENT+'/'+key).then(()=>toast('Note deleted','s')).catch(()=>toast('Delete failed','e'));
+}
+window.getDisplayName=(email)=>{
+  if(!email)return'Unknown';
+  const map=window.userNameMap||{};
+  if(map[email])return map[email];
+  const p=email.split('@')[0]||'User';
+  return p.charAt(0).toUpperCase()+p.slice(1);
+};
+</script>
+</body>
+</html>
